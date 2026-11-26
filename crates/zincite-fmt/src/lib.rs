@@ -1188,21 +1188,17 @@ impl<'a> Formatter<'a> {
         let range = node.range();
         let tokens = self.parsed.tokens();
         let start_token = tokens.partition_point(|token| token.range.end <= range.start);
-        if body.child_nodes().count() != 1
-            || body
+        body.child_nodes().count() == 1
+            && !body
                 .child_nodes()
                 .any(|expression| self.parsed.source()[expression.range()].contains(['\r', '\n']))
-            || tokens[start_token..]
+            && !tokens[start_token..]
                 .iter()
                 .take_while(|token| token.range.start < range.end)
                 .any(|token| {
                     token.range.end <= range.end
                         && matches!(token.kind, TokenKind::LineComment | TokenKind::BlockComment)
                 })
-        {
-            return false;
-        }
-        true
     }
 
     fn compact_generator_condition(&mut self, node: &SyntaxNode, leading_space: bool) {

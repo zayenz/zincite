@@ -17,7 +17,6 @@ edition.workspace = true
 license.workspace = true
 description = "MiniZinc formatting, linting, queries and FlatZinc candidate checking"
 repository.workspace = true
-homepage.workspace = true
 documentation = "https://zayenz.se/zincite/"
 readme = "README.md"
 include = ["/src/**", "/build.rs", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md", "/RELEASING.md", "/assets/zincite-logo-light.svg", "/assets/zincite-logo-dark.svg"]

@@ -3247,21 +3247,17 @@ impl<'a> Bounds<'a> {
             return false;
         }
         let axes: Vec<_> = types[0].child_nodes().collect();
-        if axes.len() != 1
-            || axes[0].kind() != NodeKind::RangeExpression
-            || crate::callables::core_operation(
+        axes.len() == 1
+            && axes[0].kind() == NodeKind::RangeExpression
+            && crate::callables::core_operation(
                 self.context,
                 self.bindings,
                 self.calls,
                 owner.file,
                 axes[0],
                 "..",
-            ) != Ok(true)
-            || self.type_operations(array).is_err()
-        {
-            return false;
-        }
-        true
+            ) == Ok(true)
+            && self.type_operations(array).is_ok()
     }
     fn length(&self, file: FileId, node: &SyntaxNode) -> Option<NumericOutcome> {
         // Only numeric interpretation has the actual instantiation facts needed

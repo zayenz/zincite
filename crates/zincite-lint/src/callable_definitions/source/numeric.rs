@@ -1153,7 +1153,7 @@ impl<'a> BodyInterpreter<'a, '_> {
             {
                 return Err("enum successor body or annotation is unsupported".into());
             }
-            for position in 0..2 {
+            for (position, parameter) in signature.parameters.iter().enumerate() {
                 let formal_id =
                     formal_parameter(self.source.context, self.source.bindings, *id, position)
                         .ok_or("enum successor formal unavailable")?;
@@ -1164,8 +1164,7 @@ impl<'a> BodyInterpreter<'a, '_> {
                     owner.role,
                 )
                 .ok_or("enum successor written formal unavailable")?;
-                if self.source.calls.declarations[formal_id.0].ty
-                    != signature.parameters[position].ty
+                if self.source.calls.declarations[formal_id.0].ty != parameter.ty
                     || formal.child_nodes().any(|n| is_expression(n.kind()))
                 {
                     return Err("enum successor formal type or default is unsupported".into());

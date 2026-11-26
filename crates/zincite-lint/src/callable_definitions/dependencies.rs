@@ -1177,16 +1177,12 @@ impl<'a> BodyInterpreter<'a, '_> {
             return false;
         }
         let axes: Vec<_> = types[0].child_nodes().collect();
-        if axes.len() != 1
-            || axes[0].kind() != NodeKind::RangeExpression
-            || !self.source.core(owner.file, axes[0], view, "..")
-            || self
+        axes.len() == 1
+            && axes[0].kind() == NodeKind::RangeExpression
+            && self.source.core(owner.file, axes[0], view, "..")
+            && self
                 .type_dependencies(owner.file, written, view, &[])
-                .is_err()
-        {
-            return false;
-        }
-        true
+                .is_ok()
     }
     pub(in crate::callable_definitions) fn dependencies(
         &self,
