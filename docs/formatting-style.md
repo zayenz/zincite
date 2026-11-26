@@ -1,17 +1,18 @@
 # Formatting style
 
 Zincite formats MiniZinc layout while keeping identifier and literal spelling,
-comments and expression structure. The default is four spaces and a 120-column
-limit. The examples below show actual formatter output; they are syntax excerpts,
-so names such as `Position` need declarations in a complete model.
+comments, and expression structure intact. The default style uses four spaces
+and a 120-column limit. The examples below show actual formatter output; they
+are syntax excerpts, so names such as `Position` need declarations in a
+complete model.
 
 Use the [format-on-save recipe](format-on-save.md) to apply this layout in your
-editor. The examples use default settings unless an option is shown.
+editor. Every example uses default settings unless an option is shown.
 
 ## Let bodies and quantified conditions
 
-The expression after `} in` starts at the same indentation as `let`. A callable's
-body starts below its signature.
+The expression after `} in` starts at the same indentation as `let`. A
+callable's body starts on the line below its signature.
 
 Before:
 
@@ -33,9 +34,8 @@ predicate positive(array[int] of var int: xs) =
     endif;
 ```
 
-A short `forall` directly in an `if` or `elseif` condition can remain inline when
-the complete condition fits. Comments and genuinely multiline bodies keep their
-expanded layout.
+A short `forall` directly inside an `if` or `elseif` condition stays inline when
+the whole condition fits. Comments and multiline bodies expand instead.
 
 Before:
 
@@ -54,9 +54,9 @@ predicate bounded(array[int] of var int: xs) =
     endif;
 ```
 
-Other `forall` bodies expand. A string label always gets a line break, with the
-constraint expression starting at the same indentation as `constraint`.
-Generator calls have a space before their arguments; ordinary calls do not.
+Other `forall` bodies expand. A string label always gets a line break, and the
+constraint expression starts at the same indentation as `constraint`.
+Generator calls take a space before their arguments; ordinary calls do not.
 Broken binary operators stay at the end of the preceding line.
 
 Before:
@@ -83,10 +83,10 @@ constraint forall (i in Position) (
 
 An expanded comprehension keeps its scalar or tuple index prefix immediately
 after `[`. Its body and generators use the same indentation as an implicit
-comprehension. The separator `|` starts the generator line, with generator text
-aligned with the body. The final generator has no trailing comma.
+comprehension. The separator `|` starts the generator line, with the generator
+text aligned to the body. The final generator has no trailing comma.
 
-These examples differ only in the written index prefix. Formatting preserves
+These three examples differ only in the written index prefix. Formatting keeps
 that difference; it never invents or changes an index expression.
 
 Before:
@@ -132,15 +132,15 @@ any: shards = [ (p, q):
 ];
 ```
 
-Short, simple comprehensions remain compact when they fit. A long generator
-header expands to one generator per line; a `where` filter goes below its own
-generator. Generator order and filter attachment stay intact.
+Short, simple comprehensions stay compact when they fit. A long generator
+header expands to one generator per line, with a `where` filter placed below
+its generator. Generator order and filter attachment stay intact.
 
 ## Nested arrays and parentheses
 
 Nested opening and closing brackets stay together when the expression fits.
-The formatter preserves each array layer and pair of parentheses. A short
-conditional inside those arrays can stay on one line:
+The formatter preserves every array layer and pair of parentheses. A short
+conditional inside nested arrays stays on one line:
 
 Before:
 
@@ -172,8 +172,8 @@ any: value = [[[first_operand + second_operand +
     third_operand + fourth_operand + fifth_operand]]];
 ```
 
-With `--max-line-length 40`, an outer conditional expands while its short inner
-conditional remains compact:
+With `--max-line-length 40`, the outer conditional expands while its short inner
+conditional stays compact:
 
 Before:
 
@@ -191,17 +191,17 @@ else
 endif]]];
 ```
 
-Comments, blank lines and explicitly expanded lists can force line breaks.
-Long chains of brackets also split when they exceed the width limit. Nested
-conditional branches keep their indentation, even when this makes a deeply
+Comments, blank lines, and explicitly expanded lists force line breaks, and
+long chains of brackets split when they exceed the width limit. Nested
+conditional branches keep their indentation even when that makes a deeply
 nested expression wide.
 
 ## Matrices
 
-Two-dimensional literals use one logical row per line and aligned columns.
-Alignment makes tables easier to read, but changing a cell's width can realign
-other rows. When rows exceed the width limit, every row wraps at the same column
-boundaries. An indivisible cell may exceed the limit.
+Two-dimensional literals put one logical row per line with aligned columns.
+Alignment makes tables easier to read, though changing one cell's width can
+realign other rows. When rows exceed the width limit, every row wraps at the
+same column boundaries. An indivisible cell may exceed the limit.
 
 Before:
 
@@ -220,10 +220,10 @@ array[1 .. 2, 1 .. 3] of int: costs = [|
 
 ## Comments and expanded lists
 
-Comment text, internal spaces and line breaks stay intact, including diagrams.
-The formatter adjusts surrounding indentation without reflowing prose.
-Explicitly multiline comma-separated lists remain expanded even when they would
-fit on one line. Expanded lists use trailing commas where the grammar permits.
+Comment text, internal spaces, and line breaks stay intact, including ASCII
+diagrams. The formatter adjusts surrounding indentation without reflowing prose.
+Explicitly multiline comma-separated lists stay expanded even when they would
+fit on one line, with trailing commas where the grammar permits.
 
 Before:
 
@@ -247,11 +247,11 @@ array[1 .. 2] of int: codes = [
 ];
 ```
 
-Adjacent include groups sort by path, with `globals.mzn` first. Attached comments
-move with their include. Blank lines, section comments, suppression directives
-and protected spans act as sorting boundaries. Other top-level items keep their
-order. Formatting never renames identifiers, inserts labels or includes, or
-rewrites the model.
+Adjacent include groups sort by path, with `globals.mzn` first. Attached
+comments move with their include. Blank lines, section comments, suppression
+directives, and protected spans act as sorting boundaries. Other top-level
+items keep their order. Formatting never renames identifiers, inserts labels or
+includes, or rewrites the model.
 
 ## Formatting directives
 
@@ -281,14 +281,15 @@ int: also_untouched=  2;
 int: formatted = 3;
 ```
 
-Protected source must still parse. Nested or unmatched markers, a skip with no
-following item, and off/on boundaries inside an expression are errors. Syntax
-or directive errors fail formatting for the whole file and leave it untouched.
+Protected source must still parse. Nested or unmatched markers, a `skip` with
+no following item, and `off`/`on` boundaries inside an expression are errors.
+Syntax or directive errors fail formatting for the whole file and leave it
+untouched.
 
-## Width, indentation and line endings
+## Width, indentation, and line endings
 
-EditorConfig supplies indentation, tab width, editable line endings, width,
-final-newline and trailing-whitespace settings, and UTF-8/BOM selection.
+EditorConfig supplies indentation, tab width, editable line endings, line
+width, final-newline and trailing-whitespace settings, and UTF-8/BOM selection.
 Command-line overrides take precedence. For example:
 
 ```sh
@@ -298,8 +299,8 @@ zincite-fmt --max-line-length off --end-of-line crlf model.mzn
 ```
 
 With `--indent-size 2 --max-line-length 40`, this compact comprehension expands.
-The `|` indentation changes with the body indentation, while its following
-text remains aligned with the body.
+The `|` indentation changes with the body indentation, while the generator text
+stays aligned with the body.
 
 Before:
 
@@ -317,8 +318,8 @@ any: result = [ (p, q):
 ];
 ```
 
-Width counts Unicode scalar values as one column and expands tabs to their next
-configured stop. Unbreakable identifiers, strings, URLs and preserved comments
+Width counts Unicode scalar values as one column and expands tabs to the next
+configured stop. Unbreakable identifiers, strings, URLs, and preserved comments
 can exceed the limit without a warning or failure. Protected comments, literal
-contents and skipped spans take precedence over newline conversion and trimming.
-See `zincite-fmt --help` for all accepted option values.
+contents, and skipped spans take precedence over newline conversion and
+trimming. Run `zincite-fmt --help` for all accepted option values.

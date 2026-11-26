@@ -30,7 +30,7 @@ if that is the intended meaning. Zincite can also follow supported enforced
 equalities and complete, unfiltered `forall` definitions of array elements.
 
 Zincite must establish the complete definition before recommending a parameter.
-Conditional, cyclic and partial definitions do not receive this recommendation.
+Conditional, cyclic, and partial definitions do not receive this recommendation.
 
 ## compact-if
 
@@ -52,13 +52,13 @@ zero branch is the `then` branch, the conversion uses `not open`.
 
 Keep the form that best explains the model and measure any performance change
 that matters. The rule gives no solving-speed guarantee. Optional values,
-potentially partial expressions and unknown types prevent replacement advice:
+potentially partial expressions, and unknown types prevent replacement advice:
 multiplication can require a value even when the conditional would not select
 that branch.
 
 ## effective-zero-one
 
-Recognises selected implications and counts involving integers whose domain is
+Recognizes selected implications and counts involving integers whose domain is
 proved to be `0..1`.
 
 ```minizinc
@@ -74,7 +74,7 @@ express the same relation for arbitrary integers.
 The rule also suggests `sum(flags)` for a proved whole-array traversal counting
 the entries equal to 1. Domain and traversal conditions must hold for every
 instance; a matching parameter default is insufficient. Partial traversals,
-optional values and unknown bounds prevent advice. Zincite does not apply these
+optional values, and unknown bounds prevent advice. Zincite does not apply these
 reformulations automatically or promise faster solving.
 
 ## element-predicate
@@ -98,13 +98,13 @@ constraint selected_required = required[day];
 
 This example bounds `day` to valid indices. Zincite offers a Safe fix only when
 it can establish the supported standard body, matching nonoptional types, valid
-indices and defined operands. Unsupported annotations or unresolved conditions
+indices, and defined operands. Unsupported annotations or unresolved conditions
 prevent an edit. A user predicate with the same name is not treated as the
 standard `element` predicate.
 
 ## global-constraint-opportunity
 
-Recognises selected groups of constraints that may be clearer as a global
+Recognizes selected groups of constraints that may be clearer as a global
 constraint.
 
 ```minizinc
@@ -125,10 +125,10 @@ constraint all_different(assigned_shift);
 ```
 
 The pairwise pattern must compare every pair of array positions. The compared
-values must have compatible, nonoptional types. Extra filters, shifted accesses
+values must have compatible, nonoptional types. Extra filters, shifted accesses,
 or omitted pairs can change the requirement and prevent the suggestion.
 
-The rule also recognises supported whole-array occurrence bounds as candidates
+The rule also recognizes supported whole-array occurrence bounds as candidates
 for the four-argument open `global_cardinality` constraint. Values outside its
 cover remain unrestricted. Check that this matches the model's intent. Neither
 suggestion is an automatic rewrite or a prediction of solver performance.
@@ -156,7 +156,7 @@ Converting the model also means changing array declarations and data indices.
 Arithmetic or ordering on an ID can make its numeric representation significant.
 Arithmetic on a retrieved payload, such as `required[shift] + 1`, does not change
 the identity itself. The rule checks uses across the model, including calls,
-objectives, annotations and output. It withholds advice for representation-sensitive
+objectives, annotations, and output. It withholds advice for representation-sensitive
 output and for unsupported or unresolved uses, and skips fragments without a
 solve item and standalone data files.
 
@@ -166,7 +166,7 @@ and offers no automatic enum migration.
 
 ## vacuous-constraint
 
-Reports proved empty quantifiers, filters that reject every candidate and
+Reports proved empty quantifiers, filters that reject every candidate, and
 constraints or conditions known to be always true or false.
 
 ```minizinc
@@ -188,7 +188,7 @@ model is feasible or infeasible.
 
 ## pairwise-self-comparison
 
-Reports an enforced `!=`, `<` or `>` between two generator bindings over the
+Reports an enforced `!=`, `<`, or `>` between two generator bindings over the
 same source when nothing excludes the pair where both bindings are equal.
 
 ```minizinc
@@ -206,7 +206,7 @@ model has no solution. Exclude the equal pair with `where i < j` or
 `where i != j`, or start the second generator after the first, as in
 `forall (i in 1 .. 3, j in i + 1 .. 3)`. With `where i < j`, the constraint is
 the complete pairwise disequality that
-[`global-constraint-opportunity`](#global-constraint-opportunity) recognises.
+[`global-constraint-opportunity`](#global-constraint-opportunity) recognizes.
 
 The same applies to `forall (i in S, j in S)` when both generators range over
 the same set. When the rule cannot tell whether the source is empty, the
@@ -214,8 +214,8 @@ finding says that the constraint cannot be satisfied whenever the source is
 nonempty. A known-empty source stays quiet.
 
 The rule reports only when both sides access the same one-dimensional array of
-nonoptional integers, enums, Booleans or floats, indexed directly by the two
-bindings. It stays quiet for a comparison inside a disjunction, implication or
+nonoptional integers, enums, Booleans, or floats, indexed directly by the two
+bindings. It stays quiet for a comparison inside a disjunction, implication, or
 condition, under any filter, between different arrays, in nested `forall`
 calls, and whenever it cannot prove the required facts. No automatic fix is
 offered.

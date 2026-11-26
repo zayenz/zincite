@@ -5,7 +5,7 @@ JSON or Markdown report, or construct a new `.dzn` file. It reads literal assign
 binds their values with `let`, and uses expressions and comprehensions to build
 the result. It does not evaluate the MiniZinc model or run a solver.
 
-This page defines the supported expressions, result formats and edit rules.
+This page defines the supported expressions, result formats, and edit rules.
 Start with [query reports](queries.md) or [data edits](data-edits.md) for a
 walkthrough. The [doubled-instance example](#a-complete-doubled-instance) below
 shows how to copy records while updating their indices and references together.
@@ -16,11 +16,11 @@ its [value guide](https://zayenz.se/zirql/guides/values/) provides additional
 examples across hosts.
 
 Program declarations and lexical statement order use Zirql's common reader.
-Host admission still applies to every Data/edit expression, including unused
-branches and functions: sharing the reader does not widen this closed subset.
-Source coordinates, quoted MiniZinc names, original input ownership and atomic
-`emit;` batches remain Zincite responsibilities. The [query guide](queries.md#program-syntax-and-output)
-lists the supported statement surface.
+Zincite enforces the Data/edit expression allowlist on every edit expression,
+including unused branches and functions. Source coordinates, quoted MiniZinc
+names, original input ownership, and atomic `emit;` batches are handled by
+Zincite. The [query guide](queries.md#program-syntax-and-output) lists the
+supported statement surface.
 
 ## Combine source selections in a report
 
@@ -31,30 +31,30 @@ The [projection examples](queries.md#correlate-declarations-with-their-uses)
 show both forms. Selections keep their declaration identity and source
 locations throughout the report.
 
-Zirql owns value sources, projection and common native composition: filters,
-matches, ordering, maps, existence, fixed points and paths. Preparation checks
+Zirql owns value sources, projection, and common native composition: filters,
+matches, ordering, maps, existence, fixed points, and paths. Preparation checks
 all written bodies against their exact input kinds and lexical scopes, including
 empty reports. Projection fields and selectors receive singleton subjects;
 existence relations use each singleton, while fixed points use the whole current
 selection. Match sources and guards see the original query input and earlier
-captures. Native bodies retain their actual native result kinds.
+captures. Native bodies keep their actual native result kinds.
 
 Zincite supplies native operations and predicate leaves, selection/scalar views,
-identity, shape, model facts and complete-observation policy. The host retains
-source ownership, report envelopes and Data edit safety. Native handles stay
+identity, shape, model facts, and complete-observation policy. Zincite owns
+source ownership, report envelopes, and Data edit safety. Native handles stay
 native until an explicit projection or rendering request.
 
-A guard that remains unknown fails at the model location responsible. A known
+A guard whose condition stays unknown fails at the model location responsible. A known
 true alternative can still keep a row, with any analysis limitations attached.
 Empty matches keep their field names so later projections can be checked.
-When a nested operation requires a complete observation, Zincite refuses an
+When a nested operation requires a complete observation, Zincite rejects an
 incomplete incoming selection before the value or projection runs. Other report
-transitions retain its incomplete-selection evidence and located limitations.
+transitions carry forward its incomplete-selection evidence and located limitations.
 
 `paths(referenced_declarations, to=predicate, max_depth=n)` finds connections
-between declarations. Each result contains a source, a sink and the declarations
+between declarations. Each result contains a source, a sink, and the declarations
 along one shortest path between them. The [path reference](reference.md#bounded-declaration-paths)
-defines the depth bound, traversal order and incomplete-result behaviour.
+defines the depth bound, traversal order, and incomplete-result behavior.
 
 These operations are available in read-only reports. Data-edit programs support
 the narrower set of input stages and expressions below.
@@ -62,26 +62,26 @@ the narrower set of input stages and expressions below.
 ## Common brace forms in read-only reports
 
 Read-only reports use Zirql's [dictionary and set forms](https://zayenz.se/zirql/guides/library-collections/),
-[comparison operators](https://zayenz.se/zirql/guides/library-operators/#equality)
+[comparison operators](https://zayenz.se/zirql/guides/library-operators/#equality),
 and [comprehensions](https://zayenz.se/zirql/guides/library-collections/#comprehensions).
 Both `[head for pattern in source if condition]` and MiniZinc
 `[head | pattern in source where condition]` use the common reader and evaluator.
-Natural MiniZinc records keep `(field: value)` syntax. Native CST leaves retain
+Natural MiniZinc records keep `(field: value)` syntax. Native CST leaves preserve
 source identity; ordinary data in native wrappers follows the shared operators.
 
 Empty `{}` is a report dictionary. Typed empty sets and mixed/nested sets are
 report forms; nominal members and empty nominal sets need host evidence.
-`value`, `dict<K,V>` and `set<value>` are available in function declarations.
-These report forms do not extend the closed Data subset or `.dzn` serialization
-permissions below.
+`value`, `dict<K,V>`, and `set<value>` are available in function declarations.
+None of these report-only forms are allowed in the Data subset or `.dzn`
+serialization below.
 
-Dictionary declarations check retained schemas before entries, including empty
+Dictionary declarations check their declared schemas before entries, including empty
 and nested dictionaries. Declarations such as `dict<Node, int>` and
-`dict<string, sequence<Node>>` admit native keys and values, retaining their
+`dict<string, sequence<Node>>` admit native keys and values while preserving their
 source owner and coordinates. Ordinary wrapped data uses the shared constructed
 checks.
-For example, this counts names while retaining the string-key schema when no
-items remain:
+For example, this counts names while preserving the string-key schema when no
+items are selected:
 
 ```zirql
 fn counts(roots: sequence<Node>) -> dict<string, int> {
@@ -98,8 +98,8 @@ The empty result satisfies `dict<string, int>`. Passing it to a
 Zirql distinguishes constructed ordering calls such as
 `sort_by([(score: 2), (score: 1)], "score")` from native selectors such as
 `items | sort_by(names)`. A comma at the call's own argument level selects the
-constructed form; nested calls, strings, quoted identifiers and comments retain
-their existing meaning. Saved values and constructed function results use the
+constructed form; nested calls, strings, quoted identifiers, and comments keep
+their ordinary meaning. Saved values and constructed function results use the
 same suffix grammar, including dictionary continuations after `tally`.
 Declared result types are available before function bodies are read, so forward
 calls use the same suffix grammar.
@@ -110,26 +110,24 @@ report rows() | map(x => x + 1) | windows(2);
 ```
 
 This reports `[[4, 2], [2, 3]]`, matching the equivalent literal or `let` binding.
-Constructed calls can continue into native stages such as `min`, `max` and
-`json`; native selector arguments keep their existing syntax.
+Constructed calls can continue into native stages such as `min`, `max`, and
+`json`; native selector arguments keep their native syntax.
 
 Binding names use the common reader's identifier spelling and Zincite's
-MiniZinc identifier rules. Contextual names such as `if`, `match` and `present`
-remain available where admitted; quoted names retain their logical identity.
-The program reserves `let`, `report`, `json`, `markdown`, `emit`, `create`, `replace` and
+MiniZinc identifier rules. Contextual names such as `if`, `match`, and `present`
+work where admitted; quoted names keep their logical identity.
+The program reserves `let`, `report`, `json`, `markdown`, `emit`, `create`, `replace`, and
 `emit_document` in binding positions. Function declarations also reject common
 operation names and Zincite's native operations. MiniZinc source grammar,
-nominal member lookup, native ownership and the closed Data/edit policy remain
-Zincite responsibilities.
+nominal member lookup, native ownership, and the closed Data/edit policy are
+handled by Zincite.
 
 ## Transform report rows
-
-Zincite 0.5.0 uses Zirql 0.3.0 for these report transformations.
 
 Use the shared entries for [map and flat_map](https://zayenz.se/zirql/guides/library-pipelines/#map),
 [selective comprehensions](https://zayenz.se/zirql/guides/library-collections/#comprehensions),
 [windows and runs](https://zayenz.se/zirql/guides/library-grouping/),
-[record updates](https://zayenz.se/zirql/guides/library-operators/#record-update)
+[record updates](https://zayenz.se/zirql/guides/library-operators/#record-update),
 and [alignment](https://zayenz.se/zirql/guides/library-grouping/#align).
 
 For example, run this from the Zincite 0.5.0 checkout:
@@ -146,10 +144,10 @@ printf 'x = 1;\n' | cargo run --locked --bin zincite-query -- \
 
 `Program::from_values` accepts the corresponding shared `ValueExpression`
 variants, including nested native selections beside scalar fields. Zirql owns
-payload mapping, child enumeration and report evaluation; Zincite supplies
-native record construction, MiniZinc facts and source coordinates. Written
-admission includes every fallback and branch. Eager native discovery leaves
-`default` fallbacks deferred. These operations and selective generators remain
+payload mapping, child enumeration, and report evaluation; Zincite supplies
+native record construction, MiniZinc facts, and source coordinates. Written
+admission checks every fallback and branch. Eager native discovery leaves
+`default` fallbacks deferred. These operations and selective generators are
 report-only, including in unused bindings and unselected Data branches.
 
 ## Predicate subjects and patterns
@@ -157,26 +155,26 @@ report-only, including in unused bindings and unselected Data branches.
 `rows | filter(row => row.weight > limit)` and
 `rows | filter(_.weight > limit)` keep the same elements as
 `[row for row in rows if row.weight > limit]`. The native predicate positions
-use the same Boolean, type, purity and lexical-scope rules. A native filter
+use the same Boolean, type, purity, and lexical-scope rules. A native filter
 tests its singleton input; a path target tests the candidate declaration; a
 native match guard tests the original query input and sees its separate named
-captures. Nested predicates rebind `_`. Explicit outer names remain captures.
+captures. Nested predicates rebind `_`, while explicit outer names stay captured.
 
-Binding, function/predicate argument, generator and value-match patterns use
+Binding, function/predicate argument, generator, and value-match patterns use
 Zirql's [shared destructuring rules](https://zayenz.se/zirql/guides/functions-and-control-flow/#destructure-records-and-tuples).
-Native handles, sets and keyed arrays need an established view or explicit
+Native handles, sets, and keyed arrays need an established view or explicit
 conversion before positional list matching.
 
 Scalar element edits accept `filter_elements(value => value > 0)` and
 `filter_elements(_ > 0)`. These bodies use the data-edit operators and helpers
 listed below, with distinct scalar and member values and complete candidate checks. General
 predicate syntax does not admit report-only helpers, declared functions,
-effects or unsupported nominal facts. Direct `eq(member("A"))` comparisons
-retain their existing identity rule.
+effects, or unsupported nominal facts. Direct `eq(member("A"))` comparisons
+use the same member identity rule.
 
 ## Report expressions and edit grammar
 
-Read-only requests may interleave parameters, immutable bindings and output
+Read-only requests may interleave parameters, immutable bindings, and output
 expressions. Names become visible in statement order. `let` binds both input
 values and calculations. For a data assignment `required = [2, 3, 4];`:
 
@@ -189,25 +187,25 @@ sum(required)
 `values` reads its literal RHS, and `one` extracts exactly one projected value.
 Zero or multiple matches fail. Written array keys and declared axes or nominal
 identities survive the conversion; use `--model` for declaration evidence in
-`.dzn` reports. Computed RHSs are refused.
+`.dzn` reports. Computed RHSs are rejected.
 
 Expressions outside bindings emit their results. Native selections keep source
 output and native counts print as numbers; calculated values and records produce
 JSON. The final expression's semicolon is optional. `report expression;`
 explicitly emits JSON for a native result, including intermediate inspection
 results. A terminal `| markdown` suffix selects a table for read-only report data;
-see [Markdown reports](queries.md#markdown-reports). Native subjects retain their
+see [Markdown reports](queries.md#markdown-reports). Native subjects render as their
 ordinary descriptor cells; constructed data uses the shared Markdown layouts.
-This emitter is unavailable in bindings, pure functions and data-edit programs. Use `let` for an intermediate calculation that should not print.
+This emitter is unavailable in bindings, pure functions, and data-edit programs. Use `let` for an intermediate calculation that should not print.
 
 A data request ends in one atomic edit batch and cannot include output
 expressions. Input reads and calculations may interleave before the batch;
 every read uses the original input. Native data reads support `items`, `filter`,
-`head`, `range`, `values`, `names`, `count`, `unique`, `fields`, `elements` and
+`head`, `range`, `values`, `names`, `count`, `unique`, `fields`, `elements`, and
 `keys`, followed by shared `one` when exactly one projected value is needed.
-Semantic filters, `project`, `match` and paths remain report-only. Calculations
-and native predicate arguments retain the closed data-expression policy below;
-report-only calls are refused even in unused bindings or unchosen branches.
+Semantic filters, `project`, `match`, and paths are report-only. Calculations
+and native predicate arguments follow the closed data-expression policy below;
+report-only calls are rejected even in unused bindings or unchosen branches.
 Each visible binding and parameter name must be unique. Parameters follow the
 [required input rules](reference.md#required-query-parameters). The grammar below
 covers basic report statements and data edits; read-only [patterns and
@@ -240,15 +238,15 @@ ascii-ident    = ASCII letter or "_", followed by ASCII letters, digits or "_" ;
 `create` and `replace` calculate ordinary data values. `append` consumes opaque
 native copies from the stages described under [source copying](#copy-existing-enum-backed-data).
 `scale_enum` takes a positive integer scalar expression and changes a supported
-enum constructor's literal upper bound. `append` and `scale_enum` require model
-facts and are available since Zincite 0.1.2.
+enum constructor's literal upper bound. Both `append` and `scale_enum` require
+model facts.
 
-The brackets, key prefix and generator forms match the pinned [array and
+The brackets, key prefix, and generator forms match the pinned [array and
 indexed array comprehensions](https://docs.minizinc.dev/en/2.10.1/spec.html#indexed-array-comprehensions).
 A generator's `in` source must be a finite constructed or source-backed array,
 a fixed set with the supported element types below, or a finite integer range.
 Sets iterate in first-insertion order. Explicit `sort` uses `false` before
-`true`, numeric order for numbers and declaration order for members. An `in` generator yields **values**;
+`true`, numeric order for numbers, and declaration order for members. An `in` generator yields **values**;
 `a in records` does not yield keys or `(key, value)` pairs. Use `index_set(records)` and
 `records[i]` for rank-one keys, or `entries(records)` to read full keys and values
 from any keyed rank. Multiple names before `in` each range over the
@@ -257,18 +255,18 @@ evaluates its right side once for each preceding binding. Earlier generator
 bindings are visible in later sources and filters; a generator's own bindings
 are visible in its `where` and the head. They are not visible in that
 generator's source. The rightmost generator is innermost. `_` discards a value
-and cannot be referenced. Duplicate bindings, shadowing a source, `let` or
+and cannot be referenced. Duplicate bindings, shadowing a source, `let`, or
 visible parameter, and forward references fail at the name. Filters require a
 fixed Boolean.
-An absent value cannot act as a filter; decision-dependent Booleans remain unsupported. These
+An absent value cannot act as a filter; decision-dependent Booleans are unsupported. These
 scope and iteration rules follow the [specification's generator
 rules](https://docs.minizinc.dev/en/2.10.1/spec.html#set-comprehensions).
 
 Calculated values support the following MiniZinc 2.10.1 expressions:
-signed integer, decimal float, Boolean, string and absent (`<>`)
+signed integer, decimal float, Boolean, string, and absent (`<>`)
 literals; bound names; parenthesized expressions; field access (`r.field`),
 tuple access (`t.1`), array access (`a[i]` or `a[i,j]`); finite integer ranges
-(`lo..hi`); set, tuple, record, positional array and fully keyed array
+(`lo..hi`); set, tuple, record, positional array, and fully keyed array
 literals; the three comprehensions above; and `if ... then ... elseif ... then
 ... else ... endif`. The `else` is mandatory in this subset. Records use
 MiniZinc labels, for example `(weight: 7, peer: 2)`; a label is not a string or
@@ -277,14 +275,14 @@ array's keys and `enum_member(EnumName, "MemberName")` for a declared enum membe
 `enum_member` requires a unique model enum declaration and a
 member already declared there. Its arguments are an enum identifier and a
 string literal, not computed expressions. Written member references in source
-literals retain their resolved identity when the model establishes one. Member
+literals preserve their resolved identity when the model establishes one. Member
 names and generated assignment names must have valid MiniZinc identifier
 spelling (quoted when required). Serialization uses the declaration's member
 spelling; it never replaces matching text inside strings or field labels.
 
 Reports additionally accept `length(a)`, `sum(a)`, `forall(a)`, `exists(a)`,
 `require(condition, value, "message")`, `group_by(rows, "field")`, `entries(a)`,
-`zip_exact(a,b)`, `contains(text, fragment)`, `starts_with(text, prefix)` and
+`zip_exact(a,b)`, `contains(text, fragment)`, `starts_with(text, prefix)`, and
 `ends_with(text, suffix)`, plus report ordering and optional extrema linked below.
 
 The [scalar and string entries](https://zayenz.se/zirql/guides/library-strings/),
@@ -292,24 +290,24 @@ The [scalar and string entries](https://zayenz.se/zirql/guides/library-strings/)
 [requirements](https://zayenz.se/zirql/guides/library-presence/#require),
 [ordering and extrema](https://zayenz.se/zirql/guides/library-ordering/),
 [grouping](https://zayenz.se/zirql/guides/library-grouping/#group_by),
-[entries](https://zayenz.se/zirql/guides/library-collections/#entries) and
+[entries](https://zayenz.se/zirql/guides/library-collections/#entries), and
 [exact pairing](https://zayenz.se/zirql/guides/library-collections/#zip_exact)
-define their signatures, order, empty results and errors. The
+define their signatures, order, empty results, and errors. The
 [ordering report](queries.md#sort-rows-and-select-extrema),
-[machine groups](queries.md#group-machine-demands) and
+[machine groups](queries.md#group-machine-demands), and
 [matrix comparison](queries.md#compare-keyed-matrix-cells) provide MiniZinc inputs
 and executable programs. Generator-call shorthand such as
-`forall(i in 1..3)(...)` remains unsupported in query expressions.
+`forall(i in 1..3)(...)` is unsupported in query expressions.
 
 Read-only keyed operands may have noncontiguous axes and missing cells. Helpers
-retain their stored keys; they do not fill holes. Data edits still require
+keep their stored keys; they do not fill holes. Data edits require
 contiguous axes and rectangular coverage. An empty indexed delta comprehension headed by
 `e.key` cannot infer axes after `entries`; empty-axis inference needs simple
-generator key names. Report `zip_exact` directly to retain declared empty axes.
+generator key names. Report `zip_exact` directly to preserve declared empty axes.
 The [matrix example](queries.md#compare-keyed-matrix-cells) computes nonempty
 cell deltas explicitly.
 
-These calls are reporting operations only. An edit program refuses them in
+These calls are reporting operations only. An edit program rejects them in
 preceding `let` bindings, including unused lets and skipped branches, and in every
 `create` or `replace` right-hand side. The only calls allowed in data expressions
 are `index_set` and `enum_member`.
@@ -317,9 +315,9 @@ The edit rules below apply to the whole program, including its bindings.
 
 The following operator list defines the closed MiniZinc Data subset. The shared
 [operator entries](https://zayenz.se/zirql/guides/library-operators/) own execution,
-comparison and access semantics; [concatenation](https://zayenz.se/zirql/guides/library-strings/#string-concatenation)
+comparison, and access semantics; [concatenation](https://zayenz.se/zirql/guides/library-strings/#string-concatenation)
 also accepts positional arrays. MiniZinc spellings and the allowed data shapes
-below remain Zincite admission rules.
+below are Zincite admission rules.
 
 | Form | Accepted operands and result |
 | --- | --- |
@@ -337,31 +335,31 @@ below remain Zincite admission rules.
 Array and record access evaluates only an existing key or field. Tuple access
 uses a positive one-based position. `if` and `elseif` evaluate conditions in
 order, then only the chosen branch. A false `where` skips the head. An
-unevaluated branch cannot suppress a parse, type or unsupported-form error;
+unevaluated branch cannot suppress a parse, type, or unsupported-form error;
 those checks run before evaluation. At runtime a skipped branch does not
 produce arithmetic or missing-key errors. Report sets remove duplicates by
-structural identity and retain first-insertion order. Data edits retain their
-homogeneous fixed Boolean, signed-integer, finite-float or resolved-enum-member
-set subset. String sets, nested or mixed sets and general dictionaries are
-refused at the data boundary; report support does not imply `.dzn` serialization
+structural identity and preserve first-insertion order. Data edits restrict sets
+to homogeneous fixed Boolean, signed-integer, finite-float, or resolved-enum-member
+elements. String sets, nested or mixed sets, and general dictionaries are
+rejected at the data boundary; report support does not imply `.dzn` serialization
 support.
 
 Model calls, arbitrary built-ins, generator calls, interpolation, annotations,
 `let` inside a MiniZinc expression, decision values,
-floating ranges and every unlisted operator fail with a located explanation.
+floating ranges, and every unlisted operator fail with a located explanation.
 
 Named query functions are the exception to the arbitrary-call exclusion.
 They declare typed parameters and a result type, and can use local `let`
-bindings, conditionals and comprehensions.
+bindings, conditionals, and comprehensions.
 Function parameters and immutable bindings can destructure tuples and records.
 Guarded `match(subject)` expressions and `if ... { ... } else { ... }` blocks
 choose which value to calculate. Only the chosen body runs, although every body
-is checked for valid names, types and allowed operations. Native fields keep
+is checked for valid names, types, and allowed operations. Native fields keep
 their declaration identity and source coordinates.
 
-Reports also support explicit-state `loop`, `break` and `continue`, named
-`fold`/`scan` steps, typed queues and native identity sets. These calls compose
-inside MiniZinc records, calls and comprehensions. The same scope and type checks
+Reports also support explicit-state `loop`, `break`, and `continue`, named
+`fold`/`scan` steps, typed queues, and native identity sets. These calls compose
+inside MiniZinc records, calls, and comprehensions. The same scope and type checks
 apply to nested inputs, and native values keep their owners and source locations.
 These forms are report-only, including in unused bindings and skipped branches. See the
 [patterns reference](reference.md#patterns-and-pure-control-values) and
@@ -369,19 +367,19 @@ These forms are report-only, including in unused bindings and skipped branches. 
 
 Query functions and the five [native functions](reference.md#typed-query-functions)
 use Zirql's ordinary calls and share the program's work and result limits.
-They do not execute model functions. Native owners, source coordinates and model
-completeness remain Zincite checks.
+They do not execute model functions. Native owners, source coordinates, and model
+completeness are checked by Zincite.
 Data-edit programs reject function declarations and calls, even when unused.
 
 Numbers use signed 64-bit integers and finite binary64 decimal floats. Integer
-literals may use MiniZinc decimal, `0x` or `0o` spelling, including
+literals may use MiniZinc decimal, `0x`, or `0o` spelling, including
 `-9223372036854775808`; hexadecimal floats are unsupported. Integer
-arithmetic, range endpoints and index arithmetic fail on overflow. `div`,
-`mod` and `/` fail on zero divisors; `i64::MIN div -1` and the matching `mod`
+arithmetic, range endpoints, and index arithmetic fail on overflow. `div`,
+`mod`, and `/` fail on zero divisors; `i64::MIN div -1` and the matching `mod`
 case fail on overflow. A nonzero decimal literal that rounds to zero fails,
 as does any nonfinite literal or result. Conversion of an integer to a float
 fails if binary64 cannot represent it exactly. The same rule applies to
-`filter_elements` numeric comparisons. Floating arithmetic also refuses a
+`filter_elements` numeric comparisons. Floating arithmetic also rejects a
 nonzero finite mathematical result rounded to zero. No implicit string-to-number
 or string-to-member conversion is allowed.
 
@@ -393,24 +391,24 @@ continuations on saved values and tally dictionaries. The comprehension pipe
 stays inside brackets; suffix pipes consume its completed result. String arrays
 also accept the compact `filter(starts_with("a"))` spelling. Use
 `[e.value | e in entries(a)]` to project keyed cells to a positional sequence.
-These operations remain report-only in unused lets and skipped Data branches.
+These operations are report-only, including in unused lets and skipped Data branches.
 [Continue a calculated array](queries.md#continue-a-calculated-array) combines
 native inputs and report values.
 
 ## Optional read-only values
 
 The shared [presence and lookup reference](https://zayenz.se/zirql/guides/library-presence/)
-defines `occurs`, `absent`, `lookup`, `has_key`, lazy `default` and strict access.
+defines `occurs`, `absent`, `lookup`, `has_key`, lazy `default`, and strict access.
 Zincite spells absence `<>` and renders it as `{"kind":"absent"}` in tagged data.
 Records emit stored fields and keyed arrays emit stored cells; a stored absent
-cell remains distinct from an omitted cell.
+cell (`<>`) is distinct from an omitted cell.
 
-Retained model declarations constrain field names, optionality, index types and
-nominal identity. Decision values and computed source expressions remain
-unsupported. Rust callers can inspect `ConstructedValue::data()` while retaining
-its declaration. Data requests refuse absence and optional sources, targets and
+Model declarations constrain field names, optionality, index types, and
+nominal identity. Decision values and computed source expressions are
+unsupported. Rust callers can inspect `ConstructedValue::data()` while keeping
+its declaration. Data requests reject absence and optional sources, targets, and
 values, including in unused lets and skipped branches. External parameters
-remain required int/string/bool inputs. The
+are required `int`, `string`, or `bool` inputs. The
 [optional report](queries.md#read-optional-fields-and-sparse-cells) demonstrates
 these distinctions with a model and sparse data.
 
@@ -419,7 +417,7 @@ these distinctions with a model and sparse data.
 `[value | ...]` has positions `1..n` in generation order, including after a
 filter. Fully keyed `[key: value | ...]` carries one integer or resolved enum
 key per dimension. A tuple key establishes its arity. Keys must be unique;
-integer axes retain numeric order and enum axes retain known identity and
+integer axes use numeric order and enum axes use known identity and
 declaration order. Read-only arrays may omit axis keys or cells. Omission does
 not shift stored keys; data edits require contiguous axes and complete
 rectangular coverage. A member name in a keyed source needs a matching model declaration to establish its enum
@@ -427,20 +425,20 @@ identity. Matching the spelling alone is insufficient.
 
 Rust callers using `Program::from_values` can set
 `KeyedArray::declared_axis_sources` or
-`KeyedComprehension::declared_axis_sources` on an existing `ProgramValue`.
+`KeyedComprehension::declared_axis_sources` on a `ProgramValue`.
 These located expressions supply full ordered row and column domains. Each runs
 once, left to right, in surrounding scope before cells or generators. Integer
-or member arrays and typed sets preserve unused keys, sparse coverage and typed
+or member arrays and typed sets preserve unused keys, sparse coverage, and typed
 empties. Nominal values keep their supplied identity and metadata. A literal's
 concrete `axes` field and declared sources are mutually exclusive.
 
-Natural MiniZinc comprehensions retain their separate lazy
+Natural MiniZinc comprehensions use a separate lazy
 `empty_axis_sources` fallback. Simple generator key names can establish empty
 dimensions from their source values, evaluated outside their own binders only
 after zero cells. Explicit eager declarations cannot coexist with that fallback;
 target-derived empty domains do not replace them. The CLI forms use MiniZinc
 syntax; `axes(...)` is a common Zirql reader suffix, not MiniZinc notation.
-All source evaluation, domain conversion and retained-domain copies share the
+All source evaluation, domain conversion, and declared-domain copies share the
 request budget and preserve their original locations.
 
 A starting integer key can determine the following keys by checked addition.
@@ -452,19 +450,19 @@ bounds are unsupported.
 Iteration over a multidimensional array yields its **values** in row-major
 axis order. `a[i,j]` uses a multidimensional key. `a[i][j]` accesses a nested
 array and may have a different length for each outer value. A nested array is
-not silently flattened into a multidimensional array. Serialize two-dimensional
+not silently flattened into a multidimensional array. Zincite serializes two-dimensional
 integer axes as a matrix when their established keys and values fit that form;
-otherwise use fully keyed literals in row-major key order. More dimensions use
+otherwise it uses fully keyed literals in row-major key order. More dimensions use
 fully keyed literals. Report JSON keeps explicit axes and keys even when `.dzn`
-uses a matrix. Empty positional arrays and sets are valid. Refuse an empty
-keyed or multidimensional result when its dimensions, enum identity or target
+uses a matrix. Empty positional arrays and sets are valid. Zincite rejects an empty
+keyed or multidimensional result when its dimensions, enum identity, or target
 coverage cannot be established from a declared target or explicit source axes.
-An empty fixed-size target still must match its declared axes. Shape and type
-checks are target-aware for edits; a report may retain a known empty axis.
+An empty fixed-size target must match its declared axes. Shape and type
+checks are target-aware for edits; a report may keep a known empty axis.
 
 Constructed values live in a native value type separate from `LiteralValue`,
-whose `file`, `range` and `spelling` describe written source. A report renders
-one JSON object with `complete`, `limitations` and `result`. The `result` is
+whose `file`, `range`, and `spelling` describe written source. A report renders
+one JSON object with `complete`, `limitations`, and `result`. The `result` is
 a scalar or collection value: `{"kind":"integer","value":7}` (similarly
 `float`, `boolean`, `string`), `{"kind":"member","enum":"Guests","name":"A"}`,
 `{"kind":"set","elements":[...]}`, `{"kind":"tuple","elements":[...]}`,
@@ -472,25 +470,25 @@ an ordered dictionary object such as `{"weight":{"kind":"integer","value":7}}`, 
 `{"kind":"array","indexing":"positional"|"explicit","axes":[[key,...],...],"entries":[{"key":[key,...],"value":...}]}`.
 General dictionaries render as `{"kind":"dictionary","entries":[{"key":...,
 "value":...}]}`, with recursively tagged keys and values. String dictionaries
-retain their ordinary object output. Dictionary keys preserve insertion/current
+render as ordinary JSON objects. Dictionary keys preserve insertion/current
 order recursively; empty general dictionaries have an empty `entries` array and
 empty string dictionaries render as `{}`. Native `map_by(key_query,value_query)` uses the same ordered
-storage while retaining native payloads. It evaluates key then value against
+storage while preserving native payloads. It evaluates key then value against
 the same singleton and rejects a duplicate before its value. `sort_by(value)`
-uses structural keys, including mixed kinds, absence and ordinary compounds;
-native counts retain their unsigned range. Integer and float kinds have separate
-ranks. Sorting keeps current-order
-ties. Dictionary `reverse`, `head` and `tail` preserve kind and retained order,
-including empty, zero and oversized bounds. Native tally keeps its stored
-first-seen keys and counts through these operations. Both selectors and known
-unsupported input/key/sort kinds and effects are checked even for empty inputs.
+uses structural keys, including mixed kinds, absence, and ordinary compounds;
+native counts keep their unsigned range. Integer and float kinds have separate
+ranks. Sorting preserves current order on ties. Dictionary `reverse`, `head`,
+and `tail` preserve kind and entry order, including empty, zero, and oversized
+bounds. Native tally keeps its stored first-seen keys and counts through these
+operations. Both selectors and known unsupported input/key/sort kinds and effects
+are checked even for empty inputs.
 
 Array keys use the scalar integer/member forms. Positional arrays expose their
 `1..n` keys here too; every axis is ordered. A complete report has
 `"complete":true,"limitations":[]`. A report derived from incomplete semantic
-inspection keeps `complete:false` and its existing located limitation objects.
+inspection keeps `complete:false` and its located limitation objects.
 Newly computed values do not invent source ranges. Source-backed query items
-may retain their existing file and range in a separate inspected result.
+keep their original file and range in a separate inspected result.
 
 
 ## Reports and data edit requests
@@ -528,12 +526,11 @@ for readability:
 }
 ```
 
-
 Native input pipelines project a `Strings` result to a positional array of
 strings, `Count` to an integer, and `Literals` to a positional array of
 source-backed literal values. For one named RHS, use
 `items | filter(name("counts")) | values | one`; `one` checks the projection's
-cardinality and extracts the value. Item, node and semantic selections need an
+cardinality and extracts the value. Item, node, and semantic selections need an
 explicit value projection before use in a calculation. Histograms and rendered
 JSON or data documents cannot be used as calculation inputs. Reports derived
 from semantic queries keep their completeness status and limitations. A
@@ -566,22 +563,22 @@ never a preceding edit in the same request. Creation appends a complete item
 after the last assignment, before trailing detached comments, using the input's
 line ending. An edit never changes model or include files. If the model does not
 uniquely identify the target declaration and its type and indices, Zincite cannot
-validate the assignment and refuses the edit.
+validate the assignment and rejects the edit.
 
 An edit program constructs one atomic batch. It checks supported target types,
-written finite integer domains and array shapes against the model declarations
+written finite integer domains, and array shapes against the model declarations
 and the combined result of all edits. The doubled example requires `entities`
-length 4, `groups` length 2 and
+length 4, `groups` length 2, and
 `capacities` shape `4 × 2`, while input bindings still read the original
-`2`, `1` and `2 × 2` values. Array bounds can depend on supported integer literal
-assignments. A computed, ambiguous or unresolved bound stops the whole batch at
+`2`, `1`, and `2 × 2` values. Array bounds can depend on supported integer literal
+assignments. A computed, ambiguous, or unresolved bound stops the whole batch at
 the relevant source location. These checks do not establish full MiniZinc type validity or
 satisfiability.
 
 Replacement changes only the original right-hand side. A right-hand side
 containing comments cannot be replaced automatically; move or remove those
 comments explicitly before making the edit. Comments outside replaced ranges,
-whitespace and all other source bytes stay in place. Created items have no
+whitespace, and all other source bytes stay in place. Created items have no
 inherited comments; creation fails if its placement would attach a directive to a different item.
 Zincite rejects overlapping edits and changes that would damage a directive,
 then reparses the complete `.dzn` candidate before previewing or writing it.
@@ -591,13 +588,13 @@ An error leaves stdout empty and the original file unchanged.
 
 A collection with comments often needs to grow without rebuilding its values.
 Source-copy stages retain those bytes and change only established enum member
-and key tokens. These operations are available since Zincite 0.1.2.
+and key tokens.
 
 The small [model](https://github.com/zayenz/zincite/blob/v0.5.0/crates/zincite-query/tests/fixtures/source-copies.mzn) declares
 `People`, an array of person records, group sets, and integer weights. Its
 [data file](https://github.com/zayenz/zincite/blob/v0.5.0/crates/zincite-query/tests/fixtures/source-copies.dzn) defines
 `Alice` and `Bob`, with comments on their records. Each record contains a display
-label, an unrelated colour enum, and a set of friends. The
+label, an unrelated color enum, and a set of friends. The
 [complete query](https://github.com/zayenz/zincite/blob/v0.5.0/crates/zincite-query/tests/fixtures/source-copies.zq) grows all
 four assignments explicitly:
 
@@ -615,8 +612,8 @@ emit;
 ```
 
 With `factor=2`, the new members are `Copy_1_1` and `Copy_1_2`. Copied person keys,
-friend references and group members use those names. Display labels, colour
-members and comments keep their original bytes. `factor=1` makes no additional
+friend references, and group members use those names. Display labels, color
+members, and comments keep their original bytes. `factor=1` makes no additional
 copies and returns the exact original file. Counts and prefixes use ordinary
 shared scalar expressions and the current parameters and immutable bindings.
 The stages take a native literal stream directly, without `one`. `one` extracts
@@ -625,20 +622,20 @@ and its retained model type.
 
 `clone_members(additional_count, prefix)` requires one nonempty literal member-set
 assignment and its unique uninitialized model enum. The prefix must start with
-an ASCII letter and contain only ASCII letters, digits and underscores. Generated
-names use the prefix, one-based copy number and one-based written member position.
-A collision with input identifiers, model/include declarations or another member
-appended in the batch refuses the request. The mapping can be reused by several
+an ASCII letter and contain only ASCII letters, digits, and underscores. Generated
+names use the prefix, one-based copy number, and one-based written member position.
+A collision with input identifiers, model or include declarations, or another member
+appended in the batch causes the request to fail. The mapping can be reused by several
 `clone_elements(copies)` stages.
 
 `clone_elements(copies)` and `repeat_elements(additional_count)` each require one
 original literal set or rank-one array assignment. Copies follow copy order, then
-original element order. Records, tuples, sets and nested rank-one arrays retain
+original element order. Records, tuples, sets, and nested rank-one arrays retain
 their comments and spelling. `clone_elements` remaps only tokens whose retained
-model type establishes the mapped enum; labels, strings and other enums are
+model type establishes the mapped enum; labels, strings, and other enums are
 unchanged. `repeat_elements` does no remapping or explicit-key reindexing.
 Duplicate array keys therefore fail validation. Starting-key arrays, matrices,
-computed values, optional types and copied formatter/lint directives are refused.
+computed values, optional types, and copied formatter or lint directives are rejected.
 
 `append Target = expression;` requires one original assignment. Member copies
 must append to their own enum; other copies must match the target's collection
@@ -646,11 +643,11 @@ kind and declared type. Each target is explicit. Zincite does not clone dependen
 assignments automatically. The final check includes unchanged data assignments
 whose types or axes use a changed enum, so omitting `append people` above fails
 on array coverage. It checks supported literal types, numeric domains, enum
-membership and array keys against the complete final batch. Array domains are
+membership, and array keys against the complete final batch. Array domains are
 full enums, bounded integer ranges, or unconstrained integer indices. Enum-valued
 elements must use the full enum domain, directly or through a type alias; subset
-domains are refused, including inside arrays, records, tuples and sets.
-Model-derived values, decision arrays, constraints and solve items are not evaluated.
+domains are rejected, including inside arrays, records, tuples, and sets.
+Model-derived values, decision arrays, constraints, and solve items are not evaluated.
 
 `scale_enum Target = factor;` grows a constructor-backed enum with exactly one
 original assignment and one unique uninitialized model enum declaration. The
@@ -664,9 +661,9 @@ For example, `scale_enum Tables = 2;` changes `Tables = T(1..2);` to
 `Tables = T(1..4);`. A positional `array[Tables]` assignment must contain four
 entries in the final candidate, even if the query leaves that assignment
 unchanged. Use `repeat_elements` and an explicit `append` when the new tables
-should repeat the original capacities. Other constructor forms, computed bounds
+should repeat the original capacities. Other constructor forms, computed bounds,
 and constructor-member references such as `T(1)` outside the defining assignment
-are refused. The bounded check uses the enum's cardinality; it does not evaluate
+are rejected. The bounded check uses the enum's cardinality; it does not evaluate
 constructor members or general MiniZinc expressions. The
 [wedding walkthrough](data-edits.md#grow-a-wedding-instance) combines guest
 member cloning and table scaling in one complete program.
@@ -674,21 +671,20 @@ member cloning and table scaling in one complete program.
 Copy stages are available only in programs with model facts and a terminal
 `emit;`. Their results are opaque native source values, consumed by `append`;
 they cannot be emitted or used as constructed values. All reads use the original
-input. Duplicate targets across append/scale_enum/create/replace fail. A constructed edit
-whose type uses a changed enum is refused; unrelated supported constructed edits
-can share the batch. Ordinary `create`, `replace` and `enum_member` keep their
-existing rules.
+input. Duplicate targets across `append`, `scale_enum`, `create`, and `replace` fail.
+A constructed edit whose type uses a changed enum is rejected; unrelated supported
+constructed edits can share the batch.
 
 The same `Program::parse` and `evaluate_with_model_and_parameters` Rust entry
 points execute this query. The resulting `ProgramResult::candidate` contains the
-complete reparsed document. Both CLI forms support preview, `--diff` and `--write`
+complete reparsed document. Both CLI forms support preview, `--diff`, and `--write`
 with their usual buffered output and file checks. Copied source is data growth;
 it does not establish model satisfiability.
 
 ## A complete doubled instance
 
 The input below has two entities in one group. Each entity stores a weight,
-the index of its peer and the index of its group. The two entities refer to
+the index of its peer, and the index of its group. The two entities refer to
 each other. Each also has a two-column capacity row.
 
 We want two independent copies of this instance: four entities in two groups.
@@ -720,7 +716,7 @@ entities 1 and 2 to 3 and 4, and group 1 to group 2. The peer of copied entity
 3 is therefore 4, rather than original entity 2.
 
 Save the program as `double.zq`. Its first three bindings read the original
-records, capacity matrix and group memberships. The replacements update the
+records, capacity matrix, and group memberships. The replacements update the
 counts and all three collections in one batch.
 
 ```zirql title="double.zq"
@@ -805,35 +801,35 @@ be declared in the model; a missing or ambiguous declaration is an error.
 ## Work limits and errors
 
 One program budget covers reading input, calculations, generator candidates,
-intermediate values, copying and rendering. Candidates count before filters,
+intermediate values, copying, and rendering. Candidates count before filters,
 so a comprehension with a small result can still do substantial work. The
 default limits are 64 nested expression or collection levels, 1,000,000 work
-units and 100,000 aggregate result entries. See [program limits](reference.md#program-limits)
+units, and 100,000 aggregate result entries. See [program limits](reference.md#program-limits)
 for CLI overrides and the separate stream limit.
 
 Source-copy maps, identifier comparisons, token walks, copied fragments, final
-literal validation and candidate assembly spend the same work/result allowances
-before expansion. Defaults are unchanged. Reusing a member map retains its native
+literal validation, and candidate assembly spend the same work and result
+allowances before expansion. Reusing a member map retains its native
 owner; each collection copy and each output assembly still consumes budget.
 
 Repeating an expansion or serialization spends more of the same budget. Reusing
 an immutable input value avoids copying all of its contents, but creating new
-values, snapshotting outputs and rendering them still consume work and result
+values, snapshotting outputs, and rendering them still consume work and result
 entries. Model scanning consumes work; raw model tokens do not count as report
 entries. A limit error stops the request and produces no truncated report or
 partially written data file.
 
 For library callers, the accounting rules are:
 
-- Reducers first calculate their complete operand array. `sum`, `forall` and
+- Reducers first calculate their complete operand array. `sum`, `forall`, and
   `exists` spend one work unit per inspected element. `length` spends one for
   counting present values and converting the count to an integer. Each summary
   value uses one result entry, including for an empty input.
 - `require` checks its message and operands before evaluation. A failed
   requirement spends work on copying its diagnostic message. A successful one
   returns its child value without another copy charge.
-- Grouping, `entries` and `zip_exact` count field and key comparisons, enum
-  metadata checks, temporary containers and copied keys or labels. Moving an
+- Grouping, `entries`, and `zip_exact` count field and key comparisons, enum
+  metadata checks, temporary containers, and copied keys or labels. Moving an
   already evaluated row or cell into its result does not deep-copy that value.
 - Core projection steps prepare their fields and native arguments once per
   request, before subjects are enumerated. Operations still run for each selected
@@ -846,31 +842,31 @@ For library callers, the accounting rules are:
 
 Errors point to the responsible query expression or original model/data
 location. These include invalid syntax, unsupported operations, incompatible
-types, missing keys, duplicate targets and arithmetic errors. A semantic report
+types, missing keys, duplicate targets, and arithmetic errors. A semantic report
 can return known results with `complete: false` and located limitations. An
 unknown filter condition remains unknown under negation and cannot become a
 match merely through `not`.
 
 An edit needs enough information to validate every target. Unknown dependencies,
-unresolved enum identities and unsupported computed source values stop the
+unresolved enum identities, and unsupported computed source values stop the
 batch. Some incomplete reductions can be previewed as described in the
 [enum-reduction reference](reference.md#enum-reduction); in-place writing always
 requires a complete candidate. An actual evaluation or rendering error leaves
 stdout empty.
 
 Zirql reads and evaluates query expressions, bindings, predicate bodies,
-comprehensions and common native composition. Zincite parses input MiniZinc files
-and supplies source selections, model facts and literal values. Zirql renders
+comprehensions, and common native composition. Zincite parses input MiniZinc files
+and supplies source selections, model facts, and literal values. Zirql renders
 ordinary report data; Zincite supplies native descriptors and completeness
 envelopes, or validates and serializes the complete edited data file. The report
 and edit forms share that evaluator and budget, while data edits allow fewer
 operations. Neither form runs a MiniZinc
 compiler or solver.
 
-Use `--model` to supply target declarations, `--diff` to inspect changes and
+Use `--model` to supply target declarations, `--diff` to inspect changes, and
 `--write` to update an explicit regular data file. Model and include files are
 read-only. The [Rust reference](reference.md#program-invocation-and-rust-results)
-describes `Program`, its result types and candidate handling.
+describes `Program`, its result types, and candidate handling.
 
 ## Native ordering and sets
 
@@ -884,51 +880,52 @@ original input. The [walkthrough](queries.md#order-native-selections) retains
 source nodes while ranking their values.
 
 [Native set operators](https://zayenz.se/zirql/guides/library-native/#native-set-operators)
-use source identity. Nodes, semantic entities/type/instantiation rows and strings
-are admitted; literal streams, counts, dictionaries, captures and computational
-identity sets are not. Singular nodes and declarations contribute one row and
+use source identity. Nodes, semantic entity, type, and instantiation rows, and strings
+are admitted; literal streams, counts, dictionaries, captures, and computational
+identity sets are not. Singular nodes and declarations contribute one row, and
 set results are selections. Zincite validates every operand's owner, including
 discarded rows, and retains completeness evidence through empty results.
-These operations do not widen the Data subset.
+These operations are report-only and are not available in data expressions.
 
 ## Native existence and fixed points
 
-Native `where_exists(relation)` and `fixpoint(body)` are pure report operations.
-Their bodies use the current runner, lexical scope and continuing request
-budget. Preparation checks known kinds, names and effects even when the input
-is empty. Existing data-expression permissions remain unchanged.
+Native `where_exists(relation)` and `fixpoint(body)` are pure report operations
+and are not available in data expressions. Their bodies use the current runner,
+lexical scope, and continuing request budget. Preparation checks known kinds,
+names, and effects even when the input is empty.
 
 Existence keeps original subjects in input order, retaining duplicates. Its
 relation runs against each singleton and must return an admitted native
 selection. Complete empty results reject a subject; uncertain adjacency and
-final unknown predicates refuse. A saved partial selection retains its
-responsible error through copies, aliases, ordering and set operations, even
-when an operation discards all rows. Unrelated report limitations do not refuse
+final unknown predicates fail. A saved partial selection retains its
+responsible error through copies, aliases, ordering, and set operations, even
+when an operation discards all rows. Unrelated report limitations do not reject
 a complete observation. Singular nodes and declarations normalize to their
 possibly empty selection kinds at the existence boundary.
 
 Fixed points replace the selection until ordered identities and duplicate
 multiplicity are unchanged. The body keeps the exact native kind, element
-contract and source owner, including for empty results. Explicit `input union`
+contract, and source owner, including for empty results. Explicit `input union`
 provides accumulation. Stable empty selections succeed; repeated non-fixed
-selections refuse with one bounded checkpoint. Native copying, comparison and
+selections fail with one bounded checkpoint. Native copying, comparison, and
 nested evaluation spend the active budget. See the
 [walkthrough](queries.md#filter-connections-and-accumulate-declarations) and
 [reference](reference.md#native-existence-and-fixed-points).
 
 ## Explicit scalar conversions
 
-Ordinary reports and pure functions accept the shared `parse_int`, `parse_float`
+Ordinary reports and pure functions accept the shared `parse_int`, `parse_float`,
 and `to_string` calls. See the [scalar contract](https://zayenz.se/zirql/guides/library-strings/#parse_int)
 and [native count report recipe](queries.md#explicit-scalar-conversions-in-reports).
-Native selections require an existing scalar projection first. The closed Data subset retains its existing
-operator/helper allowlist; conversions are report-only even in unused bindings,
-skipped branches and empty comprehensions. They do not change source literal parsing or model-backed
-construction rules.
+Native selections require an existing scalar projection first. These conversions
+are report-only (including in unused bindings, skipped branches, and empty
+comprehensions) and are not part of the Data subset's operator and helper
+allowlist. Source literal parsing and model-backed construction rules apply
+separately.
 
-Native unique and tally share the [same operation contract](https://zayenz.se/zirql/guides/library-pipelines/#unique).
+Native `unique` and `tally` share the [same operation contract](https://zayenz.se/zirql/guides/library-pipelines/#unique).
 Native leaves retain source owners and coordinates; literal wrappers expose
 ordinary data for structural comparison. Retained dictionaries keep actual
-keys through copying, saved bindings and lookup. Their renderer projects native
-leaves only at the output boundary. These report operations do not widen Data
-expression or edit permissions.
+keys through copying, saved bindings, and lookup. Their renderer projects native
+leaves only at the output boundary. Both operations are report-only and are not
+available in data expressions or edits.

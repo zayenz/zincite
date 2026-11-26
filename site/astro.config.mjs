@@ -17,7 +17,7 @@ export default defineConfig({
   site, base, trailingSlash: 'always',
   integrations: [starlight({
     title: 'Zincite',
-    description: 'Format, lint and query MiniZinc models, and check FlatZinc candidates.',
+    description: 'Format, lint, and query MiniZinc models, and check FlatZinc candidates.',
     logo: { light: '../assets/zincite-logo-dark.svg', dark: '../assets/zincite-logo-light.svg', replacesTitle: true, alt: 'Zincite' },
     favicon: '/favicon.svg',
     customCss: ['./src/styles/custom.css'],
@@ -50,7 +50,7 @@ export default defineConfig({
         { label: 'Collections and reductions', link: 'https://zayenz.se/zirql/guides/library-collections/' },
         { label: 'Collection pipeline stages', link: 'https://zayenz.se/zirql/guides/library-pipelines/' },
         { label: 'Ordering and extrema', link: 'https://zayenz.se/zirql/guides/library-ordering/' },
-        { label: 'Grouping and neighbourhoods', link: 'https://zayenz.se/zirql/guides/library-grouping/' },
+        { label: 'Grouping and neighborhoods', link: 'https://zayenz.se/zirql/guides/library-grouping/' },
         { label: 'Functions and control flow', link: 'https://zayenz.se/zirql/guides/library-control/' },
         { label: 'Shared native composition', link: 'https://zayenz.se/zirql/guides/library-native/' },
         { label: 'JSON and Markdown rendering', link: 'https://zayenz.se/zirql/guides/library-rendering/' },

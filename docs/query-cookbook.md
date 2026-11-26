@@ -128,7 +128,7 @@ array
 `staff` is the only decision declaration in the file. The `var` predicate also
 matches an array whose elements are decision variables. Text output shows its
 outer type, `array`; add `| json` to inspect its element and index types, source
-location and completeness fields.
+location, and completeness fields.
 
 The loader reads included files to establish model facts, but their declarations
 are not added to the selection. The query still starts from declarations written
@@ -162,7 +162,7 @@ calculate from their written values; the input file is unchanged.
 ## Inspect literal array and matrix shapes
 
 These commands inspect `data.dzn` without a model or standard library.
-`values | json` retains literal structure, spelling and ranges. The Python
+`values | json` preserves literal structure, spelling, and ranges. The Python
 commands summarize that structure without evaluating MiniZinc expressions.
 
 For the array:
@@ -223,4 +223,4 @@ report [3,1,3] | filter(_>1) | head(limit) | reverse | check(limit,"two rows");
 This reports `[3,3]`. Zincite accepts runtime bounds and check
 messages. Dictionary filters test values and keep their keys/order. See the
 [collection reference](reference.md#collection-selection-and-cardinality) for
-kinds, declarations and the Data boundary.
+kinds, declarations, and the Data boundary.

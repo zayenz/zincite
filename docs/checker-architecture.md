@@ -19,17 +19,17 @@ All paths in this table are under `crates/zincite-check/src/`.
 
 | Code | Responsibility |
 | --- | --- |
-| `prepare.rs` | Text FlatZinc admission, name and alias resolution, types, shapes, domains, fixed arguments, objectives and construction of the executable model. |
+| `prepare.rs` | Text FlatZinc admission, name and alias resolution, types, shapes, domains, fixed arguments, objectives, and construction of the executable model. |
 | `prepare/json.rs` | Official FlatZinc-JSON normalization for the same lowerer, with exact numeric tokens and locations in the original JSON. |
-| `prepare/annotations.rs` | Annotation contexts, argument validation, definition targets and application metadata. |
-| `lib.rs` | Public values and reports, canonical value slots, assignment validation, the definition worklist, domain checks and relation dispatch. |
-| `arithmetic.rs`, `boolean.rs`, `relations.rs`, `floats.rs`, `sets.rs`, `selection.rs` | Scalar operations, numeric policy, compact sets and selected-value dependencies. |
+| `prepare/annotations.rs` | Annotation contexts, argument validation, definition targets, and application metadata. |
+| `lib.rs` | Public values and reports, canonical value slots, assignment validation, the definition worklist, domain checks, and relation dispatch. |
+| `arithmetic.rs`, `boolean.rs`, `relations.rs`, `floats.rs`, `sets.rs`, `selection.rs` | Scalar operations, numeric policy, compact sets, and selected-value dependencies. |
 | `counting.rs`, `ordering.rs`, `tables.rs`, `automata.rs`, `circuits.rs` | Concrete global relations and their supported outputs. |
 | `scheduling.rs`, `packing.rs`, `rectangles.rs`, `set_globals.rs`, `set_channels.rs`, `number_theory.rs`, `distance.rs` | The other global families, including typed findings and family-specific admission checks. |
 | `serialized.rs` | Versioned executable JSON, validation before use, and reconstruction of aliases and definition dependencies. |
 | `cli.rs`, `wasm.rs` | Input/output adapters around the library. The standalone and root binaries use the same CLI. |
 
-Family modules keep their exact names, fixed/variable argument roles and
+Family modules keep their exact names, fixed/variable argument roles, and
 mathematics together. Preparation and validated loading both use these contracts.
 The runtime does not depend on lint facts or query execution. The application
 mapping in the workshop example also sits outside it.
@@ -38,7 +38,7 @@ mapping in the workshop example also sits outside it.
 
 `prepare(name, source)` parses FlatZinc through `zincite-syntax` and lowers it to
 private executable fields. Accepted MiniZinc syntax alone is insufficient:
-FlatZinc item order, signatures, types, array shapes and annotation contexts must
+FlatZinc item order, signatures, types, array shapes, and annotation contexts must
 also pass admission. Unknown predicates and malformed input produce located
 `Diagnostic` records.
 
@@ -74,7 +74,7 @@ in reports. Array positions in these references are one-based.
    values become available.
 3. `check` records unresolved declaration references, checks each available
    domain and relation, and collects blocked checks.
-4. It returns typed findings, independent completeness and any available
+4. It returns typed findings, independent completeness, and any available
    objective value.
 
 Neither supplied assignments nor the model's value state are changed by a check.
@@ -161,14 +161,14 @@ by source location. The objective is reported only when its value is available;
 it says nothing about optimality.
 
 `ViolationKind` contains typed relation details. `CheckRef` identifies the
-constraint or domain, with application identifiers, payloads and source context.
+constraint or domain, with application identifiers, payloads, and source context.
 `Completeness` contains unresolved variable references and blocked checks with
 missing references. The workshop maps these fields to jobs without parsing
 rendered messages or reimplementing scheduling constraints. Several flattened
 constraints may share an application ID, and each finding is useful feedback.
 
 Preparation and assignment failures are errors rather than report statuses.
-Checked arithmetic failures, including overflow, division by zero and nonfinite
+Checked arithmetic failures, including overflow, division by zero, and nonfinite
 results, are execution errors when the operation is evaluated. A blocked
 operation does not necessarily expose an error yet. The CLI returns 0 for a
 valid complete report or export, 1 for invalid/incomplete reports, and 2 for
@@ -176,11 +176,11 @@ errors. See the [command reference](cli.md#exit-codes).
 
 ## Loading and numeric boundaries
 
-`to_json` exports format version 1 with executable values, operations and report
+`to_json` exports format version 1 with executable values, operations, and report
 metadata. It contains no CST. `PreparedModel` cannot deserialize unchecked
 executable fields directly; `from_json` uses a private transport type, validates
-references, types, shapes, domains, defaults, predicate variants and objectives,
-then rebuilds aliases, definition directions and dependents.
+references, types, shapes, domains, defaults, predicate variants, and objectives,
+then rebuilds aliases, definition directions, and dependents.
 
 Loading also reconstructs literal fixed defaults for defined slots from their
 `Domain::Fixed` declarations, including version-1 artifacts that omit those
@@ -189,7 +189,7 @@ It cannot create a new source of candidate values. Version-1 artifacts without
 float settings use the documented defaults.
 
 Mathematical integers use checked i64 arithmetic and decimal strings in prepared
-JSON, typed assignment JSON and report JSON. This includes set endpoints and application
+JSON, typed assignment JSON, and report JSON. This includes set endpoints and application
 payloads above JavaScript's exact `Number` range. Indexes and source offsets use
 JSON numbers. Float values are finite binary64 numbers with signed zero
 normalized to positive zero. Compact integer sets use canonical ranges rather
@@ -197,10 +197,10 @@ than enumerating every member.
 
 `FloatTolerance` validates finite nonnegative absolute and relative settings;
 both default to `1e-9`, and zero/zero selects exact comparison. The policy belongs
-to the model and governs float relations, calculated-output checks and domains.
+to the model and governs float relations, calculated-output checks, and domains.
 Alias identity and default selection use exact values. The
 [float policy](../crates/zincite-check/README.md#float-policy) specifies the
-comparison formula, rounding and arithmetic boundaries.
+comparison formula, rounding, and arithmetic boundaries.
 
 With `--no-default-features`, the library excludes preparation and
 `zincite-syntax`. The `wasm` feature exposes the same validated loader and checker
@@ -210,7 +210,7 @@ incomplete candidates return normal reports. The binding throws strings for
 errors: loader/checker errors contain serialized diagnostic records, while
 malformed assignment JSON produces parse-error text. The
 [Wasm example](../examples/checker-wasm/README.md) documents construction,
-tolerance setters and disposal.
+tolerance setters, and disposal.
 
 ## Compiler profiles and research context
 
@@ -221,7 +221,7 @@ its Zincite wrappers. An installed Gecode release is not a substitute for that
 source revision. The exact pins and repeatable commands are in the
 [integration guide](checker.md) and [coverage inventory](checker-coverage.md).
 
-A compiler may tighten domains, eliminate editable variables or decompose a
+A compiler may tighten domains, eliminate editable variables, or decompose a
 source constraint into several checks. Inspect the emitted model and candidate
 mapping even with `-O0`. The profile inventory distinguishes direct mathematical
 operations from source wrappers that abort or fail compilation. In particular,
@@ -235,19 +235,19 @@ this includes the specified four-argument cumulatives convention and explicit-en
 relations that use supplied endpoints. Separate constraints own end equations
 and other caller obligations; the checker does not invent them from a posting
 routine. Search and recognized propagation annotations are metadata. The constraint
-markers `boundsZ`, `boundsR`, `boundsD` and `priority(k)` accept the standard
+markers `boundsZ`, `boundsR`, `boundsD`, and `priority(k)` accept the standard
 shapes; `priority` requires a fixed integer. Search metadata such as
 `restart_geometric` resolves a fixed float base without executing search. External
 executable/DLL calls and restart-history hooks receive exclusion diagnostics
 because their required external execution or search state is absent.
 
-Two papers help explain these boundaries. Monette, Flener and Pearson's
+Two papers help explain these boundaries. Monette, Flener, and Pearson's
 [auxiliary elimination paper (2015)](https://justinkennethpearson.github.io/files/pubs/papers/2015_cp.pdf)
 assumes non-constraining domains for the auxiliaries it eliminates. For an
 interactive checker, that is a reason to inspect domains and editable-variable
-mapping after compilation. Knutar Lewander, Flener and Pearson's
+mapping after compilation. Knutar Lewander, Flener, and Pearson's
 [invariant graph paper (2025)](https://justinkennethpearson.github.io/files/pubs/papers/2025_jair.pdf)
-separates valuation from neighbour selection and describes value-dependent
+separates valuation from neighbor selection and describes value-dependent
 required inputs. That distinction helps explain selected-element completion and
 why checking a candidate requires no search. Zincite uses a fresh sequential
 worklist; it does not implement these papers' elimination or incremental
@@ -255,21 +255,21 @@ propagation algorithms.
 
 ## Testing a change
 
-Tests use small models through public preparation, checking and loading APIs.
+Tests use small models through public preparation, checking, and loading APIs.
 Choose cases where the mathematical outcomes differ: an empty table versus an
 empty accepted word, tied indexes, absent tasks, zero-length intervals, offsets,
-signed resources or a numeric boundary. Exact-name loops check routing and
+signed resources, or a numeric boundary. Exact-name loops check routing and
 signatures; they do not replace these semantic cases.
 
-The existing test files give the main paths:
+The test suite is organized across these files:
 
 | Test file | Observable behavior |
 | --- | --- |
-| `tests/checking.rs` | Scalar and global relations, functional completion, fresh calls, typed findings and independent incompleteness. |
-| `tests/grammar.rs` | Text admission, annotation contexts, fixed/variable roles and computed domains. |
-| `tests/fzn_json.rs` | Compiler JSON normalization, exact values, source/JSON report agreement and malformed input. |
+| `tests/checking.rs` | Scalar and global relations, functional completion, fresh calls, typed findings, and independent incompleteness. |
+| `tests/grammar.rs` | Text admission, annotation contexts, fixed/variable roles, and computed domains. |
+| `tests/fzn_json.rs` | Compiler JSON normalization, exact values, source/JSON report agreement, and malformed input. |
 | `tests/serialized.rs` | Source/export/load report agreement and rejection of invalid executable data. |
-| `tests/cli.rs` | Reports, statuses, exports, loading, settings and error output. |
+| `tests/cli.rs` | Reports, statuses, exports, loading, settings, and error output. |
 | Root `tests/cli.rs` | Dispatch through `zincite check`. |
 
 For completion changes, useful starting points in `tests/checking.rs` are
@@ -290,7 +290,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-When changing a family or compiler profile, use the existing inventory helper
+When changing a family or compiler profile, run the inventory helper
 with clean source trees at the documented pins and a freshly built checker:
 
 ```sh
@@ -298,23 +298,23 @@ cargo build --locked -p zincite-check --bin zincite-check
 uv run scripts/checker-coverage.py target/checker-upstream/minizinc-2.10.1 target/checker-upstream/gecode-main --checker target/debug/zincite-check
 ```
 
-The helper checks names, signatures, registration aliases and include closure.
+The helper checks names, signatures, registration aliases, and include closure.
 It does not compile models or prove relation semantics. Compile the affected
 source controls with the documented profile, inspect emitted operations and
 metadata, then check known candidates against the intended source constraints.
 A solver comparison can resolve a concrete semantic uncertainty; it is not a
 substitute for the chosen concrete checking contract.
 
-For a runtime, serialization or binding change, use the existing
+For a runtime, serialization, or binding change, run the
 [native/Wasm comparison](../examples/checker-wasm/README.md#execute-the-nativewasm-comparison).
 It compares complete reports across reused models, removed assignments, exact
-integers, float settings and malformed inputs. The
+integers, float settings, and malformed inputs. The
 [browser workshop](../examples/checker-browser/README.md#try-the-edits) adds actual
-edits, keyboard controls, feedback replacement and no edit-time network requests.
+edits, keyboard controls, feedback replacement, and no edit-time network requests.
 Native tests alone do not establish browser behavior.
 
 The [2026-10-28 measurement report](../scripts/checker-performance.md) describes a
-named build and workload. Its preparation, load, check and JSON timings are
+named build and workload. Its preparation, load, check, and JSON timings are
 separate, and browser timings exclude DOM rendering. It is historical evidence
 for that build, not a timing claim for every later binary. Keep performance
 measurement outside `cargo test`; investigate a measured problem before adding

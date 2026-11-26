@@ -1,11 +1,11 @@
 ---
 title: Tools for MiniZinc models and FlatZinc candidates
-description: Format, lint and query MiniZinc source, or check candidate assignments with native Rust and WebAssembly tools.
+description: Format, lint, and query MiniZinc source, or check candidate assignments with native Rust and WebAssembly tools.
 template: doc
 tableOfContents: false
 hero:
-  title: Format, lint, query and check.
-  tagline: Format, lint and query MiniZinc source, then check supplied FlatZinc assignments in Rust or WebAssembly.
+  title: Format, lint, query, and check.
+  tagline: Format, lint, and query MiniZinc source, then check supplied FlatZinc assignments in Rust or WebAssembly.
   image:
     file: ../../../../assets/zincite-mark.svg
   actions:
@@ -21,19 +21,20 @@ import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 <div className="project-note">Zincite 0.5.0 · MiniZinc 2.10.1</div>
 
-Zincite helps you review and maintain MiniZinc models. The formatter takes care
-of layout, so an edit to a constraint produces a diff you can read. The linter
-checks conventions and looks for modelling concerns, such as mismatched array
-indices or expressions that may be undefined. Queries let you inspect the
-source and data when you have a more specific question.
+Zincite is a toolset for working with MiniZinc models and FlatZinc candidates.
+The formatter handles layout so that editing a constraint produces a readable
+diff. The linter checks conventions and flags likely mistakes, such as
+mismatched array indices or expressions that may be undefined. Queries let you
+inspect model source and data files when you have a specific question to answer.
 
 The candidate checker evaluates supplied values against a compiled FlatZinc
-model. An application can prepare the model once, derive supported auxiliary
-values after each edit, and show structured violations or missing input.
+model. An application prepares the model once, derives supported auxiliary
+values after each edit, and gets back structured violations and missing-input
+reports.
 
-The commands work without running a MiniZinc compiler or solver. They share a
-parser that keeps comments, spelling and source locations, so findings can
-point back to the model you are editing.
+None of these commands invoke a MiniZinc compiler or solver. They share a
+source-preserving parser that keeps comments, spelling, and source locations,
+so diagnostics point back to the model you are editing.
 
 ## A staffing example
 
@@ -73,8 +74,8 @@ constraint forall (d in Days) (
 </div>
 
 `zincite fmt staffing.mzn` prints the formatted model. The quantifiers and
-bodies have room to be read separately; the names and comment stay intact.
-Add `--write` to apply the layout, or `--check` to check it in CI.
+bodies separate cleanly while the names and comment stay intact. Add `--write`
+to apply the layout in place, or `--check` to verify it in CI.
 
 ### Linting constraint labels
 
@@ -84,11 +85,11 @@ Run the naming and constraint-label checks:
 zincite lint --isolated --rules naming,missing-constraint-label staffing.mzn
 ```
 
-This reports a `missing-constraint-label` warning at each constraint. A label
-such as `constraint :: "Cover each day's demand"` tells a reader what the
-first constraint means. Zincite leaves that wording to the modeller. The
-[walkthrough](./guides/first-model/#linting-constraint-labels) shows
-the labelled version and explains the selected checks.
+This reports a `missing-constraint-label` warning on each constraint. A label
+such as `constraint :: "Cover each day's demand"` explains what the first
+constraint is for; Zincite leaves the wording to the modeler. The
+[walkthrough](./guides/first-model/#linting-constraint-labels) shows the
+labeled version and explains why these two checks are selected explicitly.
 
 ### Querying staff shortages
 
@@ -99,8 +100,8 @@ required = [2, 3, 4];
 available = [3, 4, 3];
 ```
 
-There are ten staff-days available for nine staff-days of demand. But a spare
-person on day 1 cannot fill a gap on day 3. A short query makes that visible:
+There are ten staff-days available for nine staff-days of demand, but a spare
+person on day 1 cannot cover a gap on day 3. A short query makes that visible:
 
 ```zirql title="shortages.zq"
 let required = items | filter(name("required")) | values | one;
@@ -119,12 +120,12 @@ zincite query --program-file shortages.zq staffing.dzn
 ```
 
 The JSON report contains one row: day **3** is missing **1** person. This
-checks the literal arrays, which have the same indices in this example. It
-does not solve the model. The query gives us a concrete data problem to
-investigate before asking a solver for a roster.
+checks the literal arrays, which share an index set here, without solving the
+model. That gives us a concrete data problem to inspect before asking a solver
+for a roster.
 
-[Work through the complete example](./guides/first-model/) for the model,
-formatter output, lint feedback and query result.
+[Work through the complete example](./guides/first-model/) for the full model,
+formatter output, lint feedback, and query result.
 
 ## Check candidate assignments
 
@@ -134,10 +135,11 @@ Given a compiled model and a candidate file, run:
 zincite check delivery.fzn candidate.dzn
 ```
 
-The [integration guide](./guides/checker/) supplies those files and follows valid,
-invalid and incomplete edits through the CLI, Rust API and WebAssembly runtime.
-The checker reports every available violation and completeness separately.
-MiniZinc compilation is a separate offline step; repeated checks start no solver.
+The [integration guide](./guides/checker/) supplies those files and walks
+through valid, invalid, and incomplete edits using the CLI, Rust API, and
+WebAssembly runtime. The checker reports every available violation and
+completeness separately. MiniZinc compilation is a separate offline step;
+repeated checks start no solver.
 
 ## Install Zincite
 
@@ -145,22 +147,21 @@ Install Zincite 0.5.0 with a current stable Rust toolchain:
 
 <!-- install-commands -->
 
-Formatting and interfaces may change in the 0.x series. Read the
+Formatting and interfaces may change during the 0.x series; read the
 [release notes](https://github.com/zayenz/zincite/releases/tag/v0.5.0) when
-upgrading. The
-[support guide](./guides/support/) explains language coverage and how to
-interpret incomplete analysis.
+upgrading. The [support guide](./guides/support/) explains language coverage
+and how to interpret incomplete analysis.
 
 ## Guides
 
 <CardGrid>
-  <LinkCard title="Formatting" description="See the layout choices, configure EditorConfig and set up format on save." href="./guides/formatting/" />
-  <LinkCard title="Linting" description="Choose checks for conventions, arrays, domains or search, and review suggested fixes." href="./guides/linting/" />
-  <LinkCard title="Queries and data" description="Select source, follow declaration uses, build reports and make smaller data instances." href="./guides/queries/" />
+  <LinkCard title="Formatting" description="See the layout choices, configure EditorConfig, and set up format on save." href="./guides/formatting/" />
+  <LinkCard title="Linting" description="Choose checks for conventions, arrays, domains, or search, and review suggested fixes." href="./guides/linting/" />
+  <LinkCard title="Queries and data" description="Select source, follow declaration uses, build reports, and make smaller data instances." href="./guides/queries/" />
   <LinkCard title="Candidate checking" description="Complete supported auxiliary values and report violations or missing input in Rust and WebAssembly." href="./guides/checker/" />
 </CardGrid>
 
-The [query guide](./guides/queries/) explains expressions, comprehensions and
+The [query guide](./guides/queries/) covers expressions, comprehensions, and
 collection order alongside MiniZinc source inspection. Zincite uses Zirql as
 its shared evaluator; the [Zirql language guide](https://zayenz.se/zirql/guides/language-reference/)
 provides further examples and background.

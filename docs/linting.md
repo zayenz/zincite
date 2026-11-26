@@ -1,7 +1,7 @@
 # Linting MiniZinc with Zincite
 
 Linting finds concerns such as mismatched array indices, names that hide other
-names and division by zero. When selected, it also checks modelling conventions. Each finding
+names, and division by zero. When selected, it also checks modeling conventions. Each finding
 names a rule and points to a source location. Ordinary runs leave the files alone;
 explicit `--fix` applies eligible edits as described below.
 
@@ -24,11 +24,11 @@ The default reports likely mistakes and stays quiet on well-written models, so
 exit status 1 means a finding needs review. It checks array-construction
 wrappers, index compatibility, shadowing, partial expressions, optional-value
 counts, vacuous constraints, unbounded variables, unused declarations,
-pairwise comparisons that cannot hold for an equal pair and calls to deprecated
+pairwise comparisons that cannot hold for an equal pair, and calls to deprecated
 standard-library callables. Their rule IDs are `prefer-array-comprehension`,
 `index-set-mismatch`, `suspicious-shadowing`, `partial-expression`,
 `hidden-optionality`, `vacuous-constraint`, `unbounded-variable`,
-`unused-declaration`, `pairwise-self-comparison` and `deprecated-call`.
+`unused-declaration`, `pairwise-self-comparison`, and `deprecated-call`.
 
 Naming and constraint-label checks run only when you select them. The
 `conventions` preset contains them. To add them to the default, run
@@ -54,20 +54,20 @@ only once.
 
 `--rules default` selects the default rules, `--rules thesis` selects the
 fourteen rules based on Erik Rimskog's thesis, and `--rules all` selects every
-registered rule. The presets above organise them by modelling concern. Use
+registered rule. The presets above organize them by modeling concern. Use
 `--list-rules` to see their membership and `--explain RULE` for a rule's
 meaning and limits.
 
 ## Reading diagnostics
 
 A diagnostic starts with its severity, `warning` or `info`, followed by the rule
-ID, source path and location. For an included file,
-`[root PATH]` identifies the model being analysed: the same include can have
+ID, source path, and location. For an included file,
+`[root PATH]` identifies the model being analyzed: the same include can have
 different findings when used by different models.
 
 CLI diagnostics show a source excerpt with the affected range underlined.
-Excerpts come from the analysed input, including stdin and
-included files; diagnostics without available source retain their text location.
+Excerpts come from the analyzed input, including stdin and
+included files; diagnostics without available source still include their text location.
 
 Warnings produce exit status 1. Input or configuration errors produce 2.
 Informational findings alone produce 0.
@@ -78,7 +78,7 @@ mistake report informational findings: `constant-variable`, `compact-if`,
 `effective-zero-one`, `reified-global`, `search-coverage`,
 `decision-variable-operator`, `decision-variable-generator`,
 `decision-variable-condition`, `unmarked-symmetry-breaking`,
-`global-constraint-opportunity` and `missing-input-precondition`.
+`global-constraint-opportunity`, and `missing-input-precondition`.
 `unused-declaration` is also informational: an unused declaration is usually
 leftover or shared-data housekeeping rather than a mistake, so it is reported
 without failing the run. Every other rule warns, except that `expensive-comprehension` reports a product of symbolic
@@ -102,9 +102,9 @@ with `--list-rules` or `--explain RULE`:
 | --- | --- |
 | `correctness` | Inconsistent source relationships, such as incompatible array indices. |
 | `suspicious` | Constructs that may be unintended, such as shadowing or hidden optional values. |
-| `modelling` | Input assumptions, formulation choices, symmetry and search coverage. |
+| `modelling` | Input assumptions, formulation choices, symmetry, and search coverage. |
 | `performance` | Source structure that may create expensive work during flattening. These checks do not predict solver runtime. |
-| `style` | Naming, labels and conventional formulations, such as one-based array indices, direct array indexing, comprehension forms, passing decisions to functions as arguments and `_` for unused generator names. |
+| `style` | Naming, labels, and conventional formulations, such as one-based array indices, direct array indexing, comprehension forms, passing decisions to functions as arguments, and `_` for unused generator names. |
 
 Families describe the concern, not its severity or whether it can be fixed
 automatically. A `style` rule such as `naming` warns, while a `modelling` rule
@@ -129,10 +129,10 @@ a limitation instead of guessing the result. Selecting only `naming,missing-cons
 keeps analysis local to the source.
 Standalone `.dzn` files use assignment-only syntax and mark semantic rules
 inapplicable. Plain stdin lacks model context; semantic selections report a
-limitation. `--stdin-filepath PATH` sets language mode, diagnostic path and the
+limitation. `--stdin-filepath PATH` sets language mode, diagnostic path, and the
 starting directory for settings lookup, including for an unsaved file. Directories discover `.mzn` and
 `.dzn` recursively, including hidden files, skip `.git`, and deduplicate canonical
-paths. Ordinary analysis preserves original bytes, comments, spelling, BOM and
+paths. Ordinary analysis preserves original bytes, comments, spelling, BOM, and
 line endings.
 
 ## Project settings
@@ -177,7 +177,7 @@ This reviews arrays and domains and warns when a known upper bound on
 comprehension candidates exceeds 25,000. The default threshold is 1,000,000.
 The threshold must be a positive integer; it is not a runtime estimate.
 
-A personal preset can include built-in presets, families and rule IDs, but
+A personal preset can include built-in presets, families, and rule IDs, but
 not another personal preset. Its name must not duplicate a built-in name.
 Options in `[lint.options.RULE]` override options from the selected preset.
 `ignore-names` matches exact binding names.
@@ -188,19 +188,19 @@ These settings affect edits, not which diagnostics are reported.
 
 ## Rule reference
 
-Every rule has an example, advice on what to review and its analysis limits in
+Every rule has an example, advice on what to review, and its analysis limits in
 one of the group pages below. The tables on those pages identify default checks
 and automatic fix support. An example illustrates the named rule; it may also
 trigger other rules when you select a broader preset.
 
 | Group | What to review |
 | --- | --- |
-| [Conventions](lint-conventions.md) | Names, constraint labels, numeric index origins, deprecated standard-library calls, input checks written as constraints and easily misread Boolean operator grouping. |
-| [Scope](lint-scope.md) | Hidden names and dependencies, unused declarations and generator bindings. |
-| [Arrays](lint-arrays.md) | Index compatibility, optional elements and array-construction wrappers. |
-| [Domains](lint-domains.md) | Variable bounds, conflicting definitions, conditions required by expressions and exact parameter float comparisons. |
-| [Formulation](lint-formulation.md) | Constant decisions, Boolean formulations, globals, identity sets, vacuous constraints and pairwise self-comparisons. |
-| [Flattening](lint-flattening.md) | Comprehension size and decision-dependent operations, generators, conditions and globals. |
+| [Conventions](lint-conventions.md) | Names, constraint labels, numeric index origins, deprecated standard-library calls, input checks written as constraints, and easily misread Boolean operator grouping. |
+| [Scope](lint-scope.md) | Hidden names and dependencies, unused declarations, and generator bindings. |
+| [Arrays](lint-arrays.md) | Index compatibility, optional elements, and array-construction wrappers. |
+| [Domains](lint-domains.md) | Variable bounds, conflicting definitions, conditions required by expressions, and exact parameter float comparisons. |
+| [Formulation](lint-formulation.md) | Constant decisions, Boolean formulations, globals, identity sets, vacuous constraints, and pairwise self-comparisons. |
+| [Flattening](lint-flattening.md) | Comprehension size and decision-dependent operations, generators, conditions, and globals. |
 | [Search](lint-search.md) | Search coverage and possible symmetry-breaking intent. |
 
 For a single check, use its ID, for example `zincite lint --rules
@@ -223,7 +223,7 @@ complete top-level item:
 int: total = sum([2 | unused in 1..3]);
 ```
 
-Use one directive per rule. Unknown rule IDs, directives inside expressions
+Use one directive per rule. Unknown rule IDs, directives inside expressions,
 and directives without a following item are errors.
 
 ```sh
@@ -235,7 +235,7 @@ zincite lint --rules unused-generator-binding,element-predicate \
 
 `--diff` previews eligible changes without writing. `--fix` applies one pass
 and then runs analysis again, so its diagnostics describe the resulting files.
-It accepts explicit regular files, not directories, symlinks or stdin. Files
+It accepts explicit regular files, not directories, symlinks, or stdin. Files
 read only through an include are not implicit write targets.
 
 For these two rules, fixes are conditional. An unused generator name can become
@@ -243,11 +243,11 @@ For these two rules, fixes are conditional. An unused generator name can become
 indexing equality when Zincite can establish compatible types and valid indices.
 An unproved condition or relevant annotation prevents that edit.
 
-The rule list reports fix support as `always`, `sometimes` or `none`. That is
+The rule list reports fix support as `always`, `sometimes`, or `none`. That is
 separate from the safety of a particular edit. Normal `--fix` applies only
 Safe edits. `--unsafe-fixes` would also permit edits marked Unsafe, but no
 current rule provides one. `prefer-enum` and missing constraint labels remain
-modelling decisions for the author.
+modeling decisions for the author.
 
 Overlapping edits are omitted and explained. Independent edits can still apply.
 Before replacing a file, Zincite checks that the candidate parses and that
@@ -262,9 +262,9 @@ contract, and `resolve_fixes` independently resolves `FixOptions`. Call
 can also be used independently of lint selection. The model analysis pipeline
 builds each selected shared fact layer once per root.
 
-`prepare_fixes` takes original `SourceSnapshot` bytes, supplied findings and fix
+`prepare_fixes` takes original `SourceSnapshot` bytes, supplied findings, and fix
 options, and returns a full candidate plus group metadata for inspection.
 `replace_fixed_file` performs the explicit regular-file replacement contract;
-`write_fix_diff` previews. Diagnostic locations and fix edit coordinates remain
+`write_fix_diff` previews. Diagnostic locations and fix edit coordinates use
 original-file coordinates, including BOM; callers must not shift them twice.
 The library does not discover CLI settings or write files during analysis.

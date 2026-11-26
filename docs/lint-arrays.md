@@ -1,7 +1,7 @@
 # Array indices and comprehensions
 
 These rules check which indices an array accepts, what a filtered comprehension
-contains and whether an array constructor is needed. Select them with
+contains, and whether an array constructor is needed. Select them with
 `--rules preset:arrays`. See [linting](linting.md) for model context and fix options.
 
 | Rule | Family | Severity | Default | Automatic fix |
@@ -30,7 +30,7 @@ whether both arrays should use the same days or whether an explicit mapping is
 needed. Using the correct array's `index_set` helps avoid repeated bounds, but
 does not by itself make two arrays compatible.
 
-The rule also checks enum identities and supported neighbour offsets such as
+The rule also checks enum identities and supported neighbor offsets such as
 `day + 1`. A guard restricting traversal to valid indices can protect an access.
 Unknown data alone does not prove a mismatch, so `x[k]` with an unassigned `k`
 stays quiet. Neither does a broad estimate of possible indices. A warning
@@ -68,12 +68,12 @@ constraint sum (day in 1 .. 7) (bool2int(open[day])) = 3;
 The same concern applies to comprehensions over decision sets. Parameter-only
 filters do not introduce this hidden optionality. The rule considers supported
 integer comparisons and array aliases; it does not flag every optional array or
-every use of `length`. Zincite asks the modeller to confirm the intended count
+every use of `length`. Zincite asks the modeler to confirm the intended count
 and provides no automatic replacement.
 
 ## prefer-array-comprehension
 
-Suggests a direct comprehension when a standard `array1d`, `array2d` or `array3d`
+Suggests a direct comprehension when a standard `array1d`, `array2d`, or `array3d`
 wrapper only restores the indices already described by its generators.
 
 ```minizinc
@@ -92,8 +92,8 @@ comprehension is `[day: 4 | day in Days]`. Multidimensional comprehensions retai
 the ordered index tuple, for example `[(day, shift): value | day in Days,
 shift in Shifts]`.
 
-A Safe fix is available only when Zincite can preserve indices, values and
-comments. Filters, dependent generators, unknown or shadowed constructors and
+A Safe fix is available only when Zincite can preserve indices, values, and
+comments. Filters, dependent generators, unknown or shadowed constructors, and
 unsupported annotations prevent the rewrite. Multidimensional axes must be
 proved nonempty. Formatting alone never performs this change; preview lint
 fixes with `--diff` before applying them with `--fix`.

@@ -28,7 +28,7 @@ constraint forall (first, second in 1 .. 2000 where first < second) (
 
 The two generators have 4,000,000 candidates before the filter. That exceeds the
 default threshold of 1,000,000. Check whether the relationship really needs every
-pair, and inspect MiniZinc's flattening behaviour before deciding to reformulate.
+pair, and inspect MiniZinc's flattening behavior before deciding to reformulate.
 The bound does not establish that the compiler enumerates all candidates.
 
 Configure the threshold with a positive integer in `zincite.toml`:
@@ -50,7 +50,7 @@ dependencies remain valid. It does not reorder the model automatically.
 
 ## decision-variable-operator
 
-Points out power, integer division, modulo and division with
+Points out power, integer division, modulo, and division with
 decision-dependent operands.
 
 ```minizinc
@@ -64,10 +64,10 @@ constraint model. Review whether `shift_length` should be fixed input, or whethe
 a small table of allowed combinations would express the problem better. Keep
 the division if it is the clearest suitable formulation.
 
-The checked operators are `^`, `div`, `mod` and `/`, including quoted call
+The checked operators are `^`, `div`, `mod`, and `/`, including quoted call
 spellings such as `'div'(x, y)`. The rule deliberately departs from the thesis
-by leaving `xor`, disjunction, implication in either direction, equivalence and
-`not` alone: on decisions they are ordinary modelling, not a sign of a costly
+by leaving `xor`, disjunction, implication in either direction, equivalence, and
+`not` alone: on decisions they are ordinary modeling, not a sign of a costly
 formulation. Parameter-only operands are exempt. The finding does not imply that
 the operator is incorrect or that a proposed alternative will solve faster.
 
@@ -85,7 +85,7 @@ selection, rather than simply iterate over fixed input. Review whether the set
 must be a decision. For some models, a fixed day set with Boolean membership
 decisions gives a clearer formulation; that change needs a review of all uses.
 
-Aliases, calls and nested generators are considered. Merely using a decision
+Aliases, calls, and nested generators are considered. Merely using a decision
 in the body does not trigger this rule when the generator source is fixed.
 Zincite provides no automatic reformulation or performance guarantee.
 
@@ -126,7 +126,7 @@ constraint distinct_required -> all_different(assigned_shift);
 The global is conditional on `distinct_required`. That can require a different
 encoding from an always-enforced `all_different`. Review whether the condition
 is necessary and supported efficiently by the chosen solver. Removing it would
-strengthen the model, so it requires a modelling decision.
+strengthen the model, so it requires a modeling decision.
 
 Always-enforced uses, including supported conjunctions and `forall` bodies, are
 exempt. Parameter-only actual arguments and implicit builtins are also exempt.

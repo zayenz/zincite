@@ -7,12 +7,12 @@ then call it with the application's current values after each edit.
 
 The application maps its state to FlatZinc names and maps findings back to its
 entities. The checker derives supported auxiliary values and checks the compiled
-relations. It does no search, starts no solver and makes no claim about
+relations. It does no search, starts no solver, and makes no claim about
 optimality. Missing input is an ordinary report outcome.
 
 This guide uses a small delivery model to show that boundary. The
 [checker reference](../crates/zincite-check/README.md) contains the predicate
-catalogue, precise numeric semantics and compiler recipes. The
+catalog, precise numeric semantics, and compiler recipes. The
 [coverage inventory](checker-coverage.md) records the pinned libraries and their
 compilation limits. For a complete graphical example, see the
 [workshop editor](../examples/checker-browser/README.md).
@@ -118,13 +118,13 @@ fn main() {
 ```
 
 The example uses `unwrap()` to keep the lifecycle visible. An application should
-handle preparation diagnostics, assignment errors and execution errors at their
+handle preparation diagnostics, assignment errors, and execution errors at their
 respective calls. Invalid and incomplete reports arrive as `Ok(CheckReport)`.
 Checking never mutates the supplied assignment or saves its derived values.
 
 ## Read findings and completeness separately
 
-`CheckReport` has `status`, `violations`, `completeness` and an optional
+`CheckReport` has `status`, `violations`, `completeness`, and an optional
 `objective`. The status answers what the available checks established:
 
 | `status` | Meaning |
@@ -155,9 +155,9 @@ the library check failed. This distinction matters when invoking the CLI from a
 script that normally stops at any nonzero exit status.
 
 Unknown assignment names, duplicate entries, contradictory assignments through
-aliases, wrong types and wrong array lengths are assignment errors. Correctly
+aliases, wrong types, and wrong array lengths are assignment errors. Correctly
 typed values outside logical domains are violations. Checked arithmetic overflow,
-division by zero and undefined float operations are execution errors. Error
+division by zero, and undefined float operations are execution errors. Error
 results do not provide a partial `CheckReport`.
 
 ## Connect feedback to application entities
@@ -170,12 +170,12 @@ for MiniZinc source compilation.
 
 Each violation contains a `check` reference and typed `details`:
 
-- `CheckRef::Constraint` has the predicate, ordinal, location and metadata.
+- `CheckRef::Constraint` has the predicate, ordinal, location, and metadata.
   `metadata.application` contains the constraint's `id` and `entities`.
 - `CheckRef::Domain` has the variable reference and checked domain. The variable's
   metadata identifies its application value; aliases and one-based array
   positions identify an entry of an application array.
-- `ViolationKind` supplies the typed relation, arguments or family-specific
+- `ViolationKind` supplies the typed relation, arguments, or family-specific
   details needed to choose feedback. Available argument values may also carry
   variable references.
 
@@ -197,7 +197,7 @@ the application's name and entity mapping again.
 
 ## Export a model for deployment
 
-Preparation resolves declarations, validates supported operations and selects
+Preparation resolves declarations, validates supported operations, and selects
 usable definition directions. Export its result once, then ship the artifact
 to native or browser applications:
 
@@ -207,7 +207,7 @@ zincite-check --load --format json delivery.prepared.json candidate.dzn
 zincite check --load delivery.prepared.json candidate.dzn
 ```
 
-Export creates a new file and refuses an existing path. Loading validates the
+Export creates a new file and refuses to overwrite an existing path. Loading validates the
 artifact before exposing a checkable model. It requires neither the source text
 nor a MiniZinc installation. Rust callers that only load prepared artifacts can
 set `default-features = false` on their dependency to exclude source parsing and
@@ -271,13 +271,13 @@ try {
 JS
 ```
 
-The outputs are `valid true`, `invalid true`, `incomplete false` and `valid true`.
+The outputs are `valid true`, `invalid true`, `incomplete false`, and `valid true`.
 The file read belongs to the caller; the Wasm runtime only receives strings.
 Browser applications initialize the generated ES module and load the artifact
 before editing, as shown in the [browser example](../examples/checker-browser/README.md).
 
 Keep mathematical integers as decimal strings, including application entity
-IDs, set endpoints and report values. For example, `"9007199254740993"` is exact;
+IDs, set endpoints, and report values. For example, `"9007199254740993"` is exact;
 its JavaScript `Number` conversion is not. Use `BigInt` if application arithmetic
 needs that range, and convert back to a decimal string before serialization.
 Booleans are JSON Booleans, floats are finite JSON numbers, and structural array
@@ -298,7 +298,7 @@ the model with `free()` when the application no longer uses it.
 `defines_var(finish)` selects a deterministic output direction for its relation.
 The declaration marker `is_defined_var` is informational and cannot create a
 definition on its own. Every defining relation is also checked. Unsupported
-inverse directions, missing inputs or cycles without enough values leave outputs
+inverse directions, missing inputs, or cycles without enough values leave outputs
 unresolved. The checker does not choose a start time merely because some finish
 time would satisfy the deadline.
 
@@ -322,7 +322,7 @@ Rust callers use `FloatTolerance::new(absolute, relative)` and
 by `model.floatTolerance()`. The CLI options are `--float-absolute-tolerance` and
 `--float-relative-tolerance`; each changes only its named component. Export saves
 both settings. Read the [float policy](../crates/zincite-check/README.md#float-policy)
-for the comparison formula, strict inequalities, rounding and transcendental
+for the comparison formula, strict inequalities, rounding, and transcendental
 behavior before relying on approximate equality.
 
 ## Compile the application's MiniZinc model offline
@@ -338,13 +338,13 @@ checker using one of the exact recipes in the reference:
   MiniZinc 2.10.1. Selecting an installed Gecode backend alone does not select
   this pinned library.
 
-The recipes include paths, application annotations and symmetry handling, and
+The recipes include paths, application annotations, and symmetry handling, and
 use `--compile` without running a solver. Add `--fzn-format json` to produce
 official compiler JSON. The [MiniZinc 2.10.1 interface specification](https://docs.minizinc.org/en/2.10.1/fzn-spec.html)
 defines the source formats and library interface.
 
 Inspect the generated model before connecting an application's editor to it.
-Even at `-O0`, MiniZinc can tighten domains, eliminate names, merge constraints
+Even at `-O0`, MiniZinc can tighten domains, eliminate names, merge constraints,
 and drop application metadata or definition hints. A supported relation may
 therefore require a supplied auxiliary value if compilation supplies no usable
 definition. A complete valid report establishes feasibility of the admitted

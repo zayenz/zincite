@@ -1,56 +1,58 @@
 # Formatting on save
 
-Configure your editor to send the current buffer to `zincite fmt` and replace
+Configure your editor to pipe the current buffer to `zincite fmt` and replace
 it with the formatted output only when the command succeeds. This also works
 for files that have not been saved yet.
 
-After [installing Zincite](getting-started.md), use the installed executable
-and these arguments in your editor's external-formatter settings:
+After [installing Zincite](getting-started.md), configure your editor's
+external formatter with the installed executable and these arguments:
 
 ```text
 fmt --stdin-filepath /absolute/path/to/the/edited/model.mzn
 ```
 
-The command name is `zincite`. If your editor needs an absolute executable
-path, use the path reported by `command -v zincite`. If you installed the
-standalone `zincite-fmt` instead, use that executable and omit `fmt`.
+The command name is `zincite`. If your editor needs an absolute path, use the
+output of `command -v zincite`. If you installed the standalone `zincite-fmt`
+binary instead, invoke it directly and omit `fmt`.
 
-Send the current in-memory buffer as UTF-8 on stdin. Use the actual destination
-path, even for a new file that has not been saved yet. A `.dzn` path selects data
-syntax; other paths select model syntax. The path also selects the EditorConfig
-lookup starting directory and appears in diagnostics. No input argument is
-needed: the command reads stdin by default. Plain stdin without
-`--stdin-filepath` uses model syntax and default settings without filesystem
-configuration lookup.
+Send the current in-memory buffer as UTF-8 on stdin. Pass the destination path
+even for an unsaved file: a `.dzn` path selects data syntax while other paths
+select model syntax, and the path also sets the starting directory for
+EditorConfig lookup and the filename shown in diagnostics. No input argument is
+needed because the command reads stdin by default. Plain stdin without
+`--stdin-filepath` uses model syntax and default settings without checking the
+filesystem for configuration.
 
-The default style uses four spaces, LF, a final newline and a 120-column limit.
-EditorConfig supplies indentation, tab width, editable line endings, width,
-final-newline and trailing-whitespace settings, and UTF-8/BOM selection.
-Supported command-line style overrides take precedence; see `--help` for their
-values and the [formatting style gallery](formatting-style.md) for examples.
-Formatting may change between versions in the 0.x series.
+The default style uses four spaces, LF, a final newline, and a 120-column
+limit. EditorConfig supplies indentation, tab width, editable line endings,
+line width, final-newline and trailing-whitespace settings, and UTF-8/BOM
+selection. Command-line style overrides take precedence; see `--help` for
+accepted values and the [formatting style gallery](formatting-style.md) for
+examples. Formatting may change between versions during the 0.x series.
 
 ## Editor recipe
 
-1. Take the edited buffer and its destination path at the start of the save.
-2. Start one fresh formatter process, passing the path as one argument. Send the
-   complete buffer on stdin and capture stdout and stderr separately.
-3. Wait for process completion and complete stdout capture. On exit status 0,
-   replace the buffer with the captured stdout, then save it. An already formatted
-   buffer produces the same bytes. Successful output may be empty for empty input.
-4. On nonzero status, timeout, launch failure or incomplete output capture, keep
-   the original buffer and show stderr or the process failure through the editor's
-   usual diagnostic UI. Follow the editor's existing policy for saving that
+1. Capture the edited buffer and its destination path when the save starts.
+2. Start a fresh formatter process, passing the path as a single argument. Send
+   the complete buffer on stdin and capture stdout and stderr separately.
+3. Wait for the process to finish and for stdout capture to complete. On exit
+   status 0, replace the buffer with captured stdout, then save it. An already
+   formatted buffer produces identical bytes, and empty input produces empty
+   output.
+4. On a nonzero status, timeout, launch failure, or incomplete output capture,
+   keep the original buffer and show stderr or the process error through the
+   editor's diagnostic UI. Follow the editor's usual policy for saving that
    unchanged buffer.
 
-Do not stream stdout into the buffer, merge stderr into source, or treat a
-nonempty stdout fragment as success. Syntax, formatting-directive, configuration,
-usage and I/O errors exit 2. Syntax, directive and configuration failures produce
-no formatted stdout. Status 1 belongs to `--check`, so use the default stdout mode
-for this recipe. `--write` writes disk files and does not format an unsaved buffer.
+Do not stream stdout directly into the buffer, merge stderr into source, or
+treat a partial stdout write as success. Syntax, formatting-directive,
+configuration, usage, and I/O errors exit 2, and syntax, directive, and
+configuration failures emit no formatted stdout. Exit status 1 belongs to
+`--check`, so use the default stdout mode for this recipe. `--write` edits
+files on disk and does not format an unsaved buffer.
 
-For an editor adapter written in Python, the buffer replacement can look like
-this. The helper functions belong to the editor integration:
+In a Python editor adapter, the replacement looks like this (the helper
+functions belong to the editor integration):
 
 ```python
 import subprocess
@@ -71,13 +73,14 @@ else:
         show_diagnostics(result.stderr)  # keep original
 ```
 
-`zincite_path` is the installed executable. Launching `cargo run` on every save
-would also invoke Cargo. Formatting a buffer does not load includes or run lint
-checks; configure linting as a separate editor action if you want that feedback.
+`zincite_path` points to the installed executable; invoking `cargo run` on
+every save would also launch Cargo. Formatting a buffer does not load includes
+or run lint checks, so configure linting as a separate editor action if you
+want that feedback.
 
 ## Performance
 
-Use a release build for editing. The project targets saves below 100 ms at the
-95th percentile for its ordinary editing cases; large generated data can take
-longer. The [performance reports](../scripts/save-performance-current.md)
-contain the measured inputs, timings and methodology.
+Use a release build for interactive editing. The project targets saves under
+100 ms at the 95th percentile for ordinary editing cases; large generated data
+can take longer. The [performance reports](../scripts/save-performance-current.md)
+record the measured inputs, timings, and methodology.

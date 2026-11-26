@@ -1,10 +1,10 @@
-# Naming, labels and index conventions
+# Naming, labels, and index conventions
 
-These rules make names, constraint intent and numeric array indices easier to
+These rules make names, constraint intent, and numeric array indices easier to
 read, point out standard-library calls that MiniZinc has deprecated, suggest
-assertions for input checks and flag Boolean operators whose grouping is easy
+assertions for input checks, and flag Boolean operators whose grouping is easy
 to misread. Select the group with `--rules preset:conventions`.
-See [linting](linting.md) for configuration, suppressions and diagnostic output.
+See [linting](linting.md) for configuration, suppressions, and diagnostic output.
 
 | Rule | Family | Severity | Default | Automatic fix |
 | --- | --- | --- | --- | --- |
@@ -18,8 +18,8 @@ See [linting](linting.md) for configuration, suppressions and diagnostic output.
 ## naming
 
 Checks names against Zincite's MiniZinc conventions. Values, functions,
-predicates, fields and generator bindings use `snake_case`. Types, enums,
-constructors and explicitly declared parameter sets use `UpperCamelCase`.
+predicates, fields, and generator bindings use `snake_case`. Types, enums,
+constructors, and explicitly declared parameter sets use `UpperCamelCase`.
 
 ```minizinc
 set of int: SHIFTS = 1 .. 7;
@@ -35,7 +35,7 @@ set of int: Shifts = 1 .. 7;
 array[Shifts] of var 0 .. 10: staff_count;
 ```
 
-Set-valued decision variables still use `snake_case`. Quoted identifiers and
+Set-valued decision variables also use `snake_case`. Quoted identifiers and
 `_` are exempt; one leading underscore is allowed for intentionally unused
 bindings. The rule checks declarations whose role is clear from syntax. It
 does not check references or assignment names in standalone `.dzn` files.
@@ -53,7 +53,7 @@ constraint forall (day in 1 .. 7) (
 );
 ```
 
-A label can describe the modelling requirement rather than repeat the formula:
+A label can describe the modeling requirement rather than repeat the formula:
 
 ```minizinc
 constraint :: "Every day has enough staff to cover demand"
@@ -65,7 +65,7 @@ forall (day in 1 .. 7) (
 The label must be a direct string annotation in the constraint header. A string
 inside the expression or a function call does not count. Equality items written
 without `constraint` are also checked. Missing labels are readability advice;
-Zincite leaves their wording to the modeller.
+Zincite leaves their wording to the modeler.
 
 ## array-index-start
 
@@ -134,8 +134,8 @@ Write the check as an assertion with a message:
 constraint assert(n > 0, "n must be positive");
 ```
 
-A constraint item that already is an `assert` call stays quiet, also when
-written infix, parenthesized or annotated, as does one that depends on a decision variable or
+A constraint item that is already an `assert` call stays quiet, including when
+written infix, parenthesized, or annotated, as does one that depends on a decision variable or
 contains a `let` with local constraints. Constant conditions and deliberate
 infeasibility checks over parameters also warn; suppress the rule for those.
 When Zincite cannot determine whether the expression depends on decisions, it
@@ -174,7 +174,7 @@ constraint (rain \/ wind) /\ stay_in;
 
 Parenthesized forms such as `a -> (b -> c)` and `(a -> b) -> c` stay quiet, and
 so does `a /\ b -> c`, where conjunction binding tighter than implication
-matches the usual reading. Unicode spellings such as `∨`, `∧` and `→` count as
-the same operators. Other operators, `not`, `<->` chains and backquoted infix
+matches the usual reading. Unicode spellings such as `∨`, `∧`, and `→` count as
+the same operators. Other operators, `not`, `<->` chains, and backquoted infix
 calls are not checked. The rule needs no model context or standard library.
 Adding parentheses is manual; the formatter never adds them.

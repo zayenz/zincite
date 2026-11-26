@@ -1,11 +1,11 @@
 # Edit a data instance
 
-Use data edits to change a parameter, remove unwanted literal entries or make
+Use data edits to change a parameter, remove unwanted literal entries, or make
 a smaller instance for investigation. By default, Zincite prints the proposed
 data file without changing the original. Preview that result before writing it;
 a syntactically valid edit can still change whether the model has a solution.
 The [query reference](reference.md#assignment-edits) defines byte
-preservation, comment handling and candidate validation.
+preservation, comment handling, and candidate validation.
 
 ## Replace an assignment expression
 
@@ -44,11 +44,11 @@ The first command keeps `1` and `3` in `weights`; the second removes the
 `unused` assignment. Both are previews, so each starts from the unchanged file.
 Filtering compares written literal elements. It cannot evaluate an arbitrary
 MiniZinc expression to decide whether to keep it. Removal includes comments
-attached to the removed entry or assignment; separated section comments remain.
+attached to the removed entry or assignment; separated section comments stay.
 The implicit spelling is `filter_elements(_ > 0)`. These bodies use the
 [data-edit expression subset](query-comprehension-contract.md#report-expressions-and-edit-grammar);
-report-only calls and effects remain unavailable.
-Direct `eq`, `lt`, `le`, `gt`, `ge` and `eq(member("A"))` comparisons also remain
+report-only calls and effects are unavailable.
+Direct `eq`, `lt`, `le`, `gt`, `ge`, and `eq(member("A"))` comparisons are also
 available.
 
 A program can supply visible Data bindings to one scalar edit pipeline:
@@ -83,8 +83,8 @@ Their explicit keys let Zincite associate them with the enum without a model.
 A positional array such as `[2, 5, 3]` needs model declarations to establish
 which member belongs to each position; supply `--model model.mzn` for that
 case. Read the [enum reduction contract](reference.md#enum-reduction) before
-reducing dependent arrays, records or nested sets. Incomplete candidates retain located
-diagnostics and exit 1; `--write` refuses them. A smaller enum alone does not
+reducing dependent arrays, records, or nested sets. Incomplete candidates include located
+diagnostics and exit 1; `--write` rejects them. A smaller enum alone does not
 prove that all dependent data has been reduced.
 
 Write restrictions and failure statuses are in the [command reference](cli.md).
@@ -154,7 +154,7 @@ available = [3, 4, 3];
 shortfall = [0, 0, 1];
 ```
 
-Day 3 needs one extra person. The original assignments remain in the output,
+Day 3 needs one extra person. The original assignments stay in the output,
 and the input file still contains only `required` and `available`. To save the
 candidate as a separate data file, redirect the output:
 
@@ -225,15 +225,15 @@ when another edit depends on it.
 
 As with `create`, add `--diff` to preview changes or `--write` to apply them.
 A replacement requires exactly one original assignment. If its right-hand side
-contains comments, Zincite refuses the replacement rather than choosing where
+contains comments, Zincite rejects the replacement rather than choosing where
 those comments should move.
 
-Zincite checks target types, known scalar domains and array coverage against
-the final set of edits. Conflicting targets, arithmetic errors or dependencies
+Zincite checks target types, known scalar domains, and array coverage against
+the final set of edits. Conflicting targets, arithmetic errors, or dependencies
 it cannot resolve stop the whole batch without a partial write. A changed
 scalar bound can therefore require changes to arrays indexed by that bound.
 The [data-expression contract](query-comprehension-contract.md#report-expressions-and-edit-grammar)
-covers arithmetic, comprehension scope, array ordering and the operations an
+covers arithmetic, comprehension scope, array ordering, and the operations an
 edit allows. Read-only reports support more of the language. Zirql's
 [value guide](https://zayenz.se/zirql/guides/values/) offers additional background
 on those shared calculations.
@@ -243,15 +243,15 @@ each assignment. The model must still declare the targets, and the program
 must end with `emit;`.
 
 For Rust use, the [program reference](reference.md#program-invocation-and-rust-results)
-describes `Program`, candidate inspection and rendering. Evaluation prepares
+describes `Program`, candidate inspection, and rendering. Evaluation prepares
 bytes without writing files.
 
 ## Double entities and their dependent data
 
 The [complete public example](query-comprehension-contract.md#a-complete-doubled-instance)
-provides `doubled.mzn`, `doubled.dzn` and a five-replacement program. The same
-files are retained under `crates/zincite-query/tests/fixtures/` as
-`doubled.mzn`, `doubled.dzn` and `double.zq`. From the
+provides `doubled.mzn`, `doubled.dzn`, and a five-replacement program. The same
+files are stored under `crates/zincite-query/tests/fixtures/` as
+`doubled.mzn`, `doubled.dzn`, and `double.zq`. From the
 [v0.5.0 checkout](getting-started.md#build-from-a-checkout) root:
 
 ```sh
@@ -265,11 +265,11 @@ zincite query --diff --max-work 5000000 --model crates/zincite-query/tests/fixtu
 
 The higher work allowance covers loading the standard library and checking the
 dependent assignments. This example copies two entities into two independent
-pairs and copies their group. It changes the counts, per-entity arrays and references together.
-It retains weights, remaps peers to `2, 1, 4, 3` and groups to `1, 1, 2, 2`,
+pairs and copies their group. It changes the counts, per-entity arrays, and references together.
+It keeps weights, remaps peers to `2, 1, 4, 3` and groups to `1, 1, 2, 2`,
 copies the two-column capacity rows, and maps group membership to `{1,2}` and
 `{3,4}`. Changing only a count would leave the arrays with too few entries, so
-Zincite refuses that edit. The program must specify any relationships between
+Zincite rejects that edit. The program must specify any relationships between
 copies and any enum member mappings. It never adds enum members or edits model
 or include files. Syntax and bounded shape checks do not prove satisfiability.
 
@@ -278,17 +278,16 @@ or include files. Syntax and bounded shape checks do not prove satisfiability.
 Making a larger test instance often means copying entities and updating the
 data that refers to them. As one example, consider a wedding seating problem:
 guests are assigned to tables, some groups should sit together, and others
-should sit apart. Each guest has a record with a name, gender and interests in
+should sit apart. Each guest has a record with a name, gender, and interests in
 conversation topics. The data also gives the available tables and their capacities.
 
-The query below copies guests and their groups, adds tables and repeats their
+The query below copies guests and their groups, adds tables, and repeats their
 capacities. The factor includes the original: `2` doubles the instance, while
 `1` preserves the original bytes. Each additional copy gets fresh guest
 identifiers and references to guests from that copy.
 
-These operations are available since Zincite 0.1.2. From the
-[v0.5.0 checkout](getting-started.md#build-from-a-checkout) root, build both
-command forms:
+From the [v0.5.0 checkout](getting-started.md#build-from-a-checkout) root,
+build both command forms:
 
 ```sh
 cargo build --release -p zincite -p zincite-query
@@ -296,7 +295,7 @@ cargo build --release -p zincite -p zincite-query
 
 Configure the [MiniZinc standard library](queries.md#inspect-semantic-facts) for
 model-backed queries. The commands below use the checkout binaries and the
-retained files under `crates/zincite-query/examples/fixtures/`. The complete
+fixture files under `crates/zincite-query/examples/fixtures/`. The complete
 files are also shown here so you can adapt them to your own data.
 
 ### Declare the input and supply a small instance
@@ -329,7 +328,7 @@ integer per member of `Topics`, in topic order. `same_table` and
 the number of groups to grow. `Tables` indexes `table_capacities`. The gender
 imbalance limit is a separate scalar setting.
 
-This synthetic input has two guests, two topics and two tables:
+This synthetic input has two guests, two topics, and two tables:
 
 ```minizinc title="wedding.dzn"
 % unchanged heading
@@ -349,7 +348,7 @@ table_capacities = [2, 3];
 max_gender_imbalance_per_table = 1; % unchanged setting
 ```
 
-The comments are intentional. Growing a source collection retains the original
+The comments are intentional. Growing a source collection preserves the original
 comments and copies those inside it with the elements.
 
 ### Choose each edit in a query
@@ -404,7 +403,7 @@ name added by the batch, stops the request.
 `append Guests = copies;` adds the new members. The next three appends copy
 records and group sets with the same mapping. Only parsed guest references and
 guest keys change. The strings `"A"` and `"B"`, record field labels, gender
-members and interest values keep their original spelling. Comments keep their
+members, and interest values keep their original spelling. Comments keep their
 text too, even if their prose describes the original instance.
 
 `scale_enum Tables = factor;` changes `Tables = T(1..2)` to `Tables = T(1..4)`.
@@ -418,7 +417,7 @@ same_table = [{A, B},{GrownGuest_1_1, GrownGuest_1_2}];
 different_tables = [{A}, {B},{GrownGuest_1_1}, {GrownGuest_1_2}];
 ```
 
-Copies retain source spacing; Zincite adds separators without formatting the
+Copies preserve source spacing; Zincite adds separators without formatting the
 whole collection.
 
 Every target is explicit. Zincite does not discover which collections you want
@@ -427,7 +426,7 @@ complete candidate after checking the whole batch. The checks include unchanged
 data assignments affected by the grown enums. Omitting the `guests` or
 `table_capacities` append leaves too few entries and fails validation.
 
-### Preview, save and write
+### Preview, save, and write
 
 Preview the changes from the checkout root:
 
@@ -488,8 +487,8 @@ target/release/zincite query \
 ```
 
 `--write` prints no candidate. It checks that the input still matches the read
-snapshot, preserves its permissions and replaces the file atomically after
-validation. It refuses stdin and symlink targets. The model and query remain
+snapshot, preserves its permissions, and replaces the file atomically after
+validation. It rejects stdin and symlink targets. The model and query stay
 read-only inputs. Re-running the growth program reads the file's current contents;
 the fixed prefix can then collide with names from a previous run.
 
@@ -498,10 +497,10 @@ the fixed prefix can then collide with names from a previous run.
 Member cloning requires a nonempty set of distinct explicit enum members and a
 unique uninitialized enum declaration in the model. Element copying accepts
 literal sets and rank-one positional or fully keyed arrays. Their elements can
-contain records, tuples, sets and nested rank-one arrays. Model types establish
+contain records, tuples, sets, and nested rank-one arrays. Model types establish
 which references belong to the copied enum. Enum-valued elements must use the
 full enum domain, directly or through a type alias; enum subset domains are
-refused, including nested subsets. Repetition does not reindex explicit keys,
+rejected, including nested subsets. Repetition does not reindex explicit keys,
 so repeating keyed entries can produce a duplicate-key error.
 
 `scale_enum` accepts only a unique model-backed enum assignment of the form
@@ -511,22 +510,22 @@ against the final cardinality. Constructor-member values or explicit keys such
 as `T(1)` elsewhere in the data are unsupported. The operation does not evaluate
 arbitrary constructor arguments or computed bounds.
 
-Computed data, optional types, matrices, starting-key arrays and unavailable or
-ambiguous domains are refused by these copy edits. Copying formatter or lint
-directives is also refused. Original bytes outside the explicit edits remain
-unchanged. Other supported `create` or `replace` edits can share the batch when
+Computed data, optional types, matrices, starting-key arrays, and unavailable or
+ambiguous domains are rejected by these copy edits. Copying formatter or lint
+directives is also rejected. Original bytes outside the explicit edits are
+preserved. Other supported `create` or `replace` edits can share the batch when
 their types do not depend on a changed enum; each target can appear only once.
 
 The query uses the normal program limits: 1,000,000 work units, 100,000 aggregate
-result units, 100,000 entries in one stream and nesting depth 64 by default.
-The commands raise the work allowance to 50,000,000 for model loading, copying
+result units, 100,000 entries in one stream, and nesting depth 64 by default.
+The commands raise the work allowance to 50,000,000 for model loading, copying,
 and final validation. Counts and factors have no separate example-specific cap;
 expansion must fit the active limits. The [program limits](reference.md#program-limits)
 describe the overrides and accounting.
 
 Zincite validates and reparses the complete candidate before printing or writing
-it. A collision, unsupported value, coverage failure or exceeded limit produces
-a located diagnostic on stderr, exits `2` and leaves stdout empty and the input
+it. A collision, unsupported value, coverage failure, or exceeded limit produces
+a located diagnostic on stderr, exits `2`, and leaves stdout empty and the input
 unchanged. Successful growth exits `0`.
 
 This transformation copies written data deterministically. Data validity does

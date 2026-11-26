@@ -1,4 +1,4 @@
-# Names, scope and unused declarations
+# Names, scope, and unused declarations
 
 These rules find hidden dependencies and names that are unused or conceal other
 names. Select them with `--rules preset:scope`.
@@ -26,7 +26,7 @@ outer declaration might expect it to mean the model's requirement. Choose a name
 such as `k` for the generator, or rename the outer declaration to express its
 role more precisely.
 
-Function parameters, `let` declarations and generators are checked. A function
+Function parameters, `let` declarations, and generators are checked. A function
 or predicate parameter may share the name of a top-level declaration, as in
 `predicate p(array[int] of var int: x)` for a global `x`: passing a global into
 a callable under its own name is common practice, as
@@ -42,7 +42,7 @@ ignore-names = ["i", "j"]
 ## unused-declaration
 
 Reports top-level declarations that a complete model does not use in its
-constraints, solve item, output or annotations, even indirectly through other
+constraints, solve item, output, or annotations, even indirectly through other
 declarations.
 
 ```minizinc
@@ -53,7 +53,7 @@ solve minimize staff;
 ```
 
 `old_staff_limit` has no effect on this model. Check whether it is a leftover or
-whether a constraint was supposed to use it. Removing it is a modelling decision;
+whether a constraint was supposed to use it. Removing it is a modeling decision;
 Zincite does not delete declarations.
 
 Uses through other declarations count. Explicit and default output also matter,
@@ -68,7 +68,7 @@ claim.
 ## unused-generator-binding
 
 Finds a generator name that is never used by the remaining generators, filters,
-body or annotations.
+body, or annotations.
 
 ```minizinc
 array[1 .. 7] of int: daily_capacity = [8 | day in 1 .. 7];
@@ -83,7 +83,7 @@ array[1 .. 7] of int: daily_capacity = [8 | _ in 1 .. 7];
 If capacity should depend on the day, the warning may instead reveal a missing
 array access in the body. Removing the generator would change the number of
 elements. Zincite's conditional Safe fix replaces only the name with `_` in
-supported array, set and indexed comprehensions. Generator-call shorthand and
+supported array, set, and indexed comprehensions. Generator-call shorthand and
 assignment generators receive advice without a fix. Names already starting
 with `_` are exempt.
 

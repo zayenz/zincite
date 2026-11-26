@@ -1,7 +1,7 @@
 # Command reference
 
-`zincite fmt`, `zincite lint` and `zincite query` use the same options as
-`zincite-fmt`, `zincite-lint` and `zincite-query`, respectively. Installed help
+`zincite fmt`, `zincite lint`, and `zincite query` use the same options as
+`zincite-fmt`, `zincite-lint`, and `zincite-query`, respectively. Installed help
 lists the accepted options. `zincite --version` reports `0.5.0` and a build
 revision when available:
 
@@ -15,7 +15,7 @@ zincite query --help
 
 ## Input and output
 
-Formatting and linting accept files, directories or stdin. With no input or `-`,
+Formatting and linting accept files, directories, or stdin. With no input or `-`,
 they read stdin; do not mix stdin with file inputs. `--stdin-filepath PATH`
 selects language mode and the configuration lookup path. A `.dzn` path selects
 data syntax; plain stdin uses model syntax. Directory discovery includes hidden
@@ -36,7 +36,7 @@ Choose one way to supply the query:
 
 `-f` is short for `--program-file`. These forms cannot be combined in one
 invocation. Query diagnostics go to stderr and identify the query location;
-errors in an input file retain that file's path and range.
+errors in an input file report that file's path and range.
 
 Programs use `let` for input reads and calculations. A standalone expression
 emits its result; its final semicolon is optional. Native selections print
@@ -46,12 +46,12 @@ prints a number, while `--program 'report count'` wraps it in the JSON report
 with completeness and limitation fields.
 
 A `create`/`replace` batch requires `.dzn` input, `--model` for target
-declarations and an explicit final `emit;`. A single edit pipeline, such as
+declarations, and an explicit final `emit;`. A single edit pipeline, such as
 `filter_elements`, follows its own input and model requirements. Read-only
 programs reject `--diff` and `--write`. See the [query guide](queries.md) for
 reports and the [data-edit guide](data-edits.md) for both edit forms.
 
-Program options `--max-work`, `--max-results`, `--max-items` and `--max-nesting`
+Program options `--max-work`, `--max-results`, `--max-items`, and `--max-nesting`
 limit evaluation and output. They are not available for positional pipelines.
 An exceeded limit fails the request; it does not silently truncate the result.
 The [program reference](reference.md#query-programs) defines the default limits.
@@ -73,19 +73,19 @@ zincite check --load --float-absolute-tolerance 0 --float-relative-tolerance 0 p
 
 Both entry points support all these options. `--input-format` defaults to `fzn`;
 `fzn-json` selects official compiler JSON for checking or export. `--export`
-creates a new prepared artifact and refuses existing paths. `--load` validates
-that artifact without parsing FlatZinc; the CLI still parses literal `.dzn`
+creates a new prepared artifact and refuses to overwrite existing files. `--load`
+validates that artifact without parsing FlatZinc; the CLI still parses literal `.dzn`
 assignments. `--load` cannot be combined with `--input-format fzn-json` or
 `--export`. Reports go to stdout; input and execution errors go to
 stderr without partial stdout. Assignments use literal `.dzn` values: Boolean,
-checked i64, finite integer sets and finite binary64 floats.
+checked i64, finite integer sets, and finite binary64 floats.
 
 The checker evaluates both pinned standard/Gecode profiles' emitted mathematical
-operations, reports every available violation and records independent
+operations, reports every available violation, and records independent
 completeness. Supported deterministic definitions derive outputs from supplied
 inputs. It starts no compiler or solver. External-execution and search-history
 hooks receive explicit diagnostics. The [checker integration guide](checker.md)
-explains preparation, assignments and both offline compiler profiles. The
+explains preparation, assignments, and both offline compiler profiles. The
 [predicate reference](../crates/zincite-check/README.md) gives exact semantics and
 limits. An invalid report may also be incomplete; read `completeness` independently
 of `status`.
@@ -94,19 +94,18 @@ of `status`.
 finite nonnegative settings. Each option changes only its named component; a
 loaded model supplies the other saved component. Defaults are `1e-9` each;
 zero/zero selects exact checking. Export saves both settings. Prepared artifacts,
-Wasm assignments and reports encode all mathematical integers as exact decimal
-strings, including set endpoints and application payloads. These commands are
-available through `zincite check` and the standalone `zincite-check` package.
+Wasm assignments, and reports encode all mathematical integers as exact decimal
+strings, including set endpoints and application payloads.
 
 ## Explicit writes
 
 Formatter `--write` and query `--write` require explicit regular files and
-refuse symlinks. Lint uses `--fix` with its own [fix eligibility and write
+reject symlinks. Lint uses `--fix` with its own [fix eligibility and write
 restrictions](linting.md#suppression-and-explicit-fixes). Formatter `--check` and
 `--write` are mutually exclusive; query `--diff` and `--write` are mutually
 exclusive. A failing formatter input is not written; other independent files
 continue. Query write validates the complete candidate and checks the original
-bytes again before replacing the file. Writes retain file permissions.
+bytes again before replacing the file. Writes preserve file permissions.
 
 ## Exit codes
 
@@ -114,8 +113,8 @@ bytes again before replacing the file. Writes retain file permissions.
 | --- | --- | --- | --- | --- |
 | `0` | Formatting succeeded; check found no changes | No unsuppressed warnings or errors | Complete result | Valid, complete candidate or successful export |
 | `1` | Check found formatting changes | Unsuppressed warnings | Incomplete semantic report or data candidate | Invalid or incomplete report |
-| `2` | Input, syntax, configuration, directive, usage or I/O error | Input, syntax, settings, directive, usage, dependency or I/O error | Query, input, model, usage or I/O error | Usage, I/O, preparation, loading, assignment or arithmetic error |
+| `2` | Input, syntax, configuration, directive, usage, or I/O error | Input, syntax, settings, directive, usage, dependency, or I/O error | Query, input, model, usage, or I/O error | Usage, I/O, preparation, loading, assignment, or arithmetic error |
 
 Errors take precedence across formatter/linter inputs. A query's empty fragment
-selection succeeds with no source; its count is 0. Lint limitations alone retain
-status 0 or 1. Status 0 does not establish complete semantic coverage.
+selection succeeds with no source; its count is 0. Lint limitations alone leave
+exit status 0 or 1 unchanged. Status 0 does not establish complete semantic coverage.
